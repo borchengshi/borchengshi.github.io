@@ -1,0 +1,30 @@
+[
+  {
+    "time": "2026-12-12 10:31",
+    "online": true,
+    "co2": 868,
+    "pm25": 4,
+    "pm1": 3,
+    "pm10": 4,
+    "temp": 26,
+    "humidity": 65,
+    "hcho": 0.002,
+    "tvoc": 0.012,
+    "quality": "great",
+    "battery": 100
+  },
+  {
+    "time": "2026-12-12 10:37",
+    "online": true,
+    "co2": 876,
+    "pm25": 4,
+    "pm1": 3,
+    "pm10": 5,
+    "temp": 26,
+    "humidity": 62,
+    "hcho": 0.001,
+    "tvoc": 0.001,
+    "quality": "great",
+    "battery": 100
+  }
+]
