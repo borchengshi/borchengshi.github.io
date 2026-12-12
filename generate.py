@@ -94,19 +94,19 @@ def render(reading, history):
 <title>空氣品質監測</title>
 <style>
 body{{font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f3f6f8;color:#111827;margin:0;padding:20px}}
-.wrap{{max-width:min(1800px,97vw);margin:0 auto}}
-h1{{font-size:clamp(26px,3.2vw,54px);margin:8px 0 4px}}
-.sub{{color:#6b7280;font-size:clamp(14px,1.5vw,25px);margin-bottom:16px}}
-.quality{{display:inline-block;color:#fff;background:{q_color};border-radius:999px;padding:6px 22px;font-weight:600;font-size:clamp(16px,1.8vw,30px)}}
-.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,42vw),1fr));gap:clamp(12px,1.2vw,24px)}}
-.card{{background:#fff;border-radius:18px;padding:clamp(18px,2.2vw,42px) 12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}}
-.value{{font-size:clamp(34px,5vw,92px);font-weight:700;line-height:1.1}}
-.unit{{font-size:clamp(14px,1.5vw,26px);color:#6b7280;font-weight:400}}
-.label{{color:#6b7280;margin-top:6px;font-size:clamp(14px,1.7vw,28px)}}
-table{{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin-top:24px;font-size:clamp(14px,1.5vw,25px)}}
+.wrap{{max-width:min(1650px,92vw);margin:0 auto}}
+h1{{font-size:clamp(24px,2.8vw,47px);margin:8px 0 4px}}
+.sub{{color:#6b7280;font-size:clamp(12px,1.1vw,19px);margin-bottom:16px}}
+.quality{{display:inline-block;color:#fff;background:{q_color};border-radius:999px;padding:6px 22px;font-weight:600;font-size:clamp(15px,1.55vw,26px)}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,40vw),1fr));gap:clamp(12px,1.2vw,24px)}}
+.card{{background:#fff;border-radius:18px;padding:clamp(16px,1.9vw,36px) 12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}}
+.value{{font-size:clamp(30px,4.35vw,80px);font-weight:700;line-height:1.1;white-space:nowrap}}
+.unit{{font-size:clamp(12px,1.1vw,19px);color:#6b7280;font-weight:400}}
+.label{{color:#6b7280;margin-top:6px;font-size:clamp(13px,1.45vw,24px)}}
+table{{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin-top:24px;font-size:clamp(12px,1.1vw,19px)}}
 th,td{{padding:clamp(9px,1vw,18px) 10px;text-align:center;border-bottom:1px solid #eef2f5}}
 th{{background:#e8f2f7}}
-.note{{color:#6b7280;font-size:clamp(13px,1.3vw,22px);margin-top:16px;line-height:1.6}}
+.note{{color:#6b7280;font-size:clamp(12px,1.1vw,19px);margin-top:16px;line-height:1.6}}
 </style></head><body><div class="wrap">
 <h1>空氣品質監測</h1>
 <div class="sub">最後更新：{reading['time']}（台北時間）・{online}・電量 {reading['battery']}%・每 30 分鐘更新</div>
