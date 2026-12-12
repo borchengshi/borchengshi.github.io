@@ -54,5 +54,19 @@
     "tvoc": 0.001,
     "quality": "great",
     "battery": 100
+  },
+  {
+    "time": "2026-12-12 11:25",
+    "online": true,
+    "co2": 848,
+    "pm25": 3,
+    "pm1": 2,
+    "pm10": 3,
+    "temp": 26,
+    "humidity": 61,
+    "hcho": 0.001,
+    "tvoc": 0.001,
+    "quality": "great",
+    "battery": 100
   }
 ]
