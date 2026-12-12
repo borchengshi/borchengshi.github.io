@@ -74,7 +74,7 @@ def render(reading, history):
     rows = "".join(
         f"<tr><td>{h['time']}</td><td>{h['co2']}</td><td>{h['pm25']}</td>"
         f"<td>{h['temp']}</td><td>{h['humidity']}</td></tr>"
-        for h in reversed(history[-24:])
+        for h in reversed(history[-12:])
     )
     cards = "".join([
         card("CO2", reading["co2"], "ppm", (reading["co2"] or 0) > 1000),
@@ -94,19 +94,19 @@ def render(reading, history):
 <title>空氣品質監測</title>
 <style>
 body{{font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f3f6f8;color:#111827;margin:0;padding:20px}}
-.wrap{{max-width:760px;margin:0 auto}}
-h1{{font-size:26px;margin:8px 0 4px}}
-.sub{{color:#6b7280;font-size:14px;margin-bottom:16px}}
-.quality{{display:inline-block;color:#fff;background:{q_color};border-radius:999px;padding:4px 14px;font-weight:600}}
-.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}}
-.card{{background:#fff;border-radius:14px;padding:18px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}}
-.value{{font-size:34px;font-weight:700}}
-.unit{{font-size:14px;color:#6b7280;font-weight:400}}
-.label{{color:#6b7280;margin-top:4px}}
-table{{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin-top:20px;font-size:14px}}
-th,td{{padding:9px 10px;text-align:center;border-bottom:1px solid #eef2f5}}
+.wrap{{max-width:min(1800px,97vw);margin:0 auto}}
+h1{{font-size:clamp(26px,3.2vw,54px);margin:8px 0 4px}}
+.sub{{color:#6b7280;font-size:clamp(14px,1.5vw,25px);margin-bottom:16px}}
+.quality{{display:inline-block;color:#fff;background:{q_color};border-radius:999px;padding:6px 22px;font-weight:600;font-size:clamp(16px,1.8vw,30px)}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,42vw),1fr));gap:clamp(12px,1.2vw,24px)}}
+.card{{background:#fff;border-radius:18px;padding:clamp(18px,2.2vw,42px) 12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}}
+.value{{font-size:clamp(34px,5vw,92px);font-weight:700;line-height:1.1}}
+.unit{{font-size:clamp(14px,1.5vw,26px);color:#6b7280;font-weight:400}}
+.label{{color:#6b7280;margin-top:6px;font-size:clamp(14px,1.7vw,28px)}}
+table{{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;margin-top:24px;font-size:clamp(14px,1.5vw,25px)}}
+th,td{{padding:clamp(9px,1vw,18px) 10px;text-align:center;border-bottom:1px solid #eef2f5}}
 th{{background:#e8f2f7}}
-.note{{color:#6b7280;font-size:13px;margin-top:14px;line-height:1.6}}
+.note{{color:#6b7280;font-size:clamp(13px,1.3vw,22px);margin-top:16px;line-height:1.6}}
 </style></head><body><div class="wrap">
 <h1>空氣品質監測</h1>
 <div class="sub">最後更新：{reading['time']}（台北時間）・{online}・電量 {reading['battery']}%・每 30 分鐘更新</div>
