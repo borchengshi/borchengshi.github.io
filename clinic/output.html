@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="600">
+<title>即時門診資訊</title>
+<style>
+body{font-family:"Noto Sans TC",system-ui,sans-serif;background:#0f2e3d;color:#fff;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.wrap{text-align:center;padding:4vh 4vw;width:100%}
+h1{font-size:clamp(36px,5vw,72px);margin:0 0 3vh;letter-spacing:.1em}
+.status{font-size:clamp(44px,7vw,110px);font-weight:900;margin:2vh 0}
+.open{color:#4ade80}.closed{color:#fbbf24}
+.grid{display:flex;gap:3vw;justify-content:center;flex-wrap:wrap;margin-top:4vh}
+.box{background:rgba(255,255,255,.08);border-radius:24px;padding:3vh 4vw;min-width:26vw}
+.box .label{font-size:clamp(20px,2.4vw,36px);color:#bae6fd}
+.box .value{font-size:clamp(56px,8vw,130px);font-weight:900;line-height:1.15}
+.box .unit{font-size:clamp(20px,2.4vw,36px);color:#bae6fd}
+#full{display:none}
+#full .big{font-size:clamp(52px,9vw,140px);font-weight:900;color:#f87171;margin:3vh 0}
+#full p{font-size:clamp(24px,3.4vw,48px)}
+#updated{margin-top:5vh;color:#94a3b8;font-size:clamp(16px,1.8vw,26px)}
+</style></head><body><div class="wrap">
+<h1>即時門診資訊</h1>
+<div id="normal">
+  <div class="status" id="clinicStatus">—</div>
+  <div class="grid">
+    <div class="box"><div class="label">待診人數</div><div class="value" id="count">—</div><div class="unit">位</div></div>
+    <div class="box"><div class="label">預估待診時間</div><div class="value" id="wait">—</div><div class="unit">分鐘</div></div>
+  </div>
+</div>
+<div id="full">
+  <div class="big">門診滿載</div>
+  <p>目前待診人數較多，暫停掛號<br>造成不便，敬請見諒</p>
+</div>
+<div id="updated"></div>
+</div>
+<script>
+const API="https://clinic-queue.borchengshi.workers.dev";
+function clinicStatus(now){
+  const m=now.getHours()*60+now.getMinutes();
+  if(m>=540&&m<690) return ["上午門診",true];
+  if(m>=840&&m<1050) return ["下午門診",true];
+  if(m>=1140&&m<1170) return ["晚間門診",true];
+  return ["休診中",false];
+}
+async function refresh(){
+  const [label,open]=clinicStatus(new Date());
+  const el=document.getElementById("clinicStatus");
+  el.textContent=label;el.className="status "+(open?"open":"closed");
+  try{
+    const d=await (await fetch(API+"/public?v="+Date.now())).json();
+    document.getElementById("count").textContent=d.count;
+    document.getElementById("wait").textContent=d.wait;
+    document.getElementById("full").style.display=d.full?"block":"none";
+    document.getElementById("normal").style.display=d.full?"none":"block";
+    document.getElementById("updated").textContent="最後更新時間："+new Date(d.updated).toLocaleString("zh-TW",{hour12:false});
+  }catch(e){
+    document.getElementById("updated").textContent="資料更新中…";
+  }
+}
+refresh();setInterval(refresh,15000);
+</script></body></html>

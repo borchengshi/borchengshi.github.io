@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>門診掛號輸入</title>
+<style>
+body{font-family:"Noto Sans TC",system-ui,sans-serif;background:#f3f6f9;margin:0;padding:20px;color:#1f2937}
+.wrap{max-width:1100px;margin:auto;display:grid;grid-template-columns:380px 1fr;gap:20px}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:16px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+h1{font-size:26px;margin:0 0 16px}label{display:block;margin:14px 0 6px;font-weight:600}
+input[type=text]{width:100%;box-sizing:border-box;padding:12px;font-size:18px;border:1px solid #cbd5e1;border-radius:10px}
+.species{display:flex;gap:10px}.species button{flex:1;padding:12px;font-size:18px;border-radius:10px;border:2px solid #cbd5e1;background:#fff;cursor:pointer}
+.species button.on{border-color:#0e7490;background:#ecfeff;font-weight:700}
+.big{width:100%;padding:16px;font-size:20px;font-weight:700;border:0;border-radius:12px;cursor:pointer;margin-top:18px}
+#add{background:#0e7490;color:#fff}#pause{background:#f59e0b;color:#fff}#pause.paused{background:#dc2626}
+.item{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:10px;cursor:pointer}
+.item:hover{background:#f8fafc}.num{font-size:22px;font-weight:800;color:#0e7490;min-width:36px;text-align:center}
+.info{flex:1}.info b{font-size:19px}.sub{color:#6b7280;font-size:14px}
+.st{padding:6px 12px;border-radius:999px;font-weight:700;font-size:14px}
+.待診{background:#e0f2fe;color:#075985}.配藥中{background:#fef3c7;color:#92400e}.檢驗中{background:#fee2e2;color:#991b1b}
+.del{background:#fff;border:1px solid #fca5a5;color:#dc2626;border-radius:8px;padding:8px 12px;cursor:pointer}
+#msg{color:#dc2626;min-height:22px;margin-top:10px}
+.hint{color:#6b7280;font-size:13px;margin-top:8px}
+</style></head><body><div class="wrap">
+<div class="card"><h1>門診掛號</h1>
+<label>病歷編號 *</label><input type="text" id="record" autocomplete="off">
+<label>動物名（可空白）</label><input type="text" id="name" autocomplete="off">
+<label>犬 / 貓</label><div class="species"><button id="dog" class="on">🐶 犬</button><button id="cat">🐱 貓</button></div>
+<button class="big" id="add">掛號</button>
+<button class="big" id="pause">暫停掛號</button>
+<div id="msg"></div><div class="hint">點列表項目可切換狀態（待診→配藥中→檢驗中→待診），點「移除」刪除掛號。</div></div>
+<div class="card"><h1>掛號列表 <span id="count" style="color:#0e7490"></span></h1><div id="list"></div></div>
+</div>
+<script>
+const API="https://clinic-queue.borchengshi.workers.dev";
+let pin=localStorage.getItem("clinicPin")||"";
+if(!pin){pin=prompt("請輸入掛號 PIN 碼")||"";localStorage.setItem("clinicPin",pin);}
+let species="犬",state={paused:false,items:[]};
+const $=id=>document.getElementById(id);
+$("dog").onclick=()=>{species="犬";$("dog").classList.add("on");$("cat").classList.remove("on");};
+$("cat").onclick=()=>{species="貓";$("cat").classList.add("on");$("dog").classList.remove("on");};
+async function api(path,body){
+  const r=await fetch(API+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json","X-Pin":pin},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){localStorage.removeItem("clinicPin");$("msg").textContent="PIN 碼錯誤，請重新整理頁面再輸入。";throw new Error("pin");}
+  return r.json();
+}
+function render(){
+  $("count").textContent=`（${state.items.length} 位）`;
+  $("pause").textContent=state.paused?"恢復掛號":"暫停掛號";
+  $("pause").classList.toggle("paused",state.paused);
+  $("list").innerHTML=state.items.length?state.items.map((it,i)=>`
+   <div class="item" data-id="${it.id}"><div class="num">${i+1}</div>
+   <div class="info"><b>${it.record}</b> ${it.name||""}<div class="sub">${it.species}・${new Date(it.created).toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"})} 掛號</div></div>
+   <span class="st ${it.status}">${it.status}</span>
+   <button class="del" data-del="${it.id}">移除</button></div>`).join("")
+   :'<p style="color:#6b7280">目前沒有掛號。</p>';
+  document.querySelectorAll(".item").forEach(el=>el.onclick=async e=>{
+    if(e.target.dataset.del) return;
+    const it=state.items.find(x=>x.id===el.dataset.id);
+    const next={"待診":"配藥中","配藥中":"檢驗中","檢驗中":"待診"}[it.status];
+    state=await api("/status",{id:it.id,status:next});render();
+  });
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
+    if(confirm("確定移除這筆掛號？")){state=await api("/remove",{id:b.dataset.del});render();}
+  });
+}
+$("add").onclick=async()=>{
+  const record=$("record").value.trim();
+  if(!record){$("msg").textContent="請輸入病歷編號。";return;}
+  $("msg").textContent="";
+  state=await api("/add",{record,name:$("name").value.trim(),species});
+  $("record").value="";$("name").value="";$("record").focus();render();
+};
+$("record").addEventListener("keydown",e=>{if(e.key==="Enter")$("add").click();});
+$("pause").onclick=async()=>{state=await api("/pause",{paused:!state.paused});render();};
+async function refresh(){try{state=await api("/state");render();}catch(e){}}
+refresh();setInterval(refresh,10000);
+</script></body></html>
