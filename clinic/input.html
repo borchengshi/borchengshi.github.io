@@ -27,6 +27,7 @@ input[type=text]{width:100%;box-sizing:border-box;padding:12px;font-size:18px;bo
 <label>犬 / 貓</label><div class="species"><button id="dog" class="on">🐶 犬</button><button id="cat">🐱 貓</button></div>
 <button class="big" id="add">掛號</button>
 <button class="big" id="pause">暫停掛號</button>
+<button class="big" id="close" style="background:#475569;color:#fff">臨時休診</button>
 <div id="msg"></div><div class="hint">點列表項目可切換狀態（待診→配藥中→檢驗中→待診），點「移除」刪除掛號。</div></div>
 <div class="card"><h1>掛號列表 <span id="count" style="color:#0e7490"></span></h1><div id="list"></div></div>
 </div>
@@ -47,6 +48,8 @@ function render(){
   $("count").textContent=`（${state.items.length} 位）`;
   $("pause").textContent=state.paused?"恢復掛號":"暫停掛號";
   $("pause").classList.toggle("paused",state.paused);
+  $("close").textContent=state.closed?"取消休診，恢復看診":"臨時休診";
+  $("close").style.background=state.closed?"#dc2626":"#475569";
   $("list").innerHTML=state.items.length?state.items.map((it,i)=>`
    <div class="item" data-id="${it.id}"><div class="num">${i+1}</div>
    <div class="info"><b>${it.record}</b> ${it.name||""}<div class="sub">${it.species}・${new Date(it.created).toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"})} 掛號</div></div>
@@ -72,6 +75,7 @@ $("add").onclick=async()=>{
 };
 $("record").addEventListener("keydown",e=>{if(e.key==="Enter")$("add").click();});
 $("pause").onclick=async()=>{state=await api("/pause",{paused:!state.paused});render();};
+$("close").onclick=async()=>{state=await api("/close",{closed:!state.closed});render();};
 async function refresh(){try{state=await api("/state");render();}catch(e){}}
 refresh();setInterval(refresh,10000);
 </script></body></html>

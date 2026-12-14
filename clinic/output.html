@@ -44,15 +44,17 @@ function clinicStatus(now){
   return ["休診中",false];
 }
 async function refresh(){
-  const [label,open]=clinicStatus(new Date());
+  let [label,open]=clinicStatus(new Date());
   const el=document.getElementById("clinicStatus");
-  el.textContent=label;el.className="status "+(open?"open":"closed");
   try{
     const d=await (await fetch(API+"/public?v="+Date.now())).json();
     document.getElementById("count").textContent=d.count;
     document.getElementById("wait").textContent=d.wait;
-    document.getElementById("full").style.display=d.full?"block":"none";
-    document.getElementById("normal").style.display=d.full?"none":"block";
+    if(d.closed){label="休診中";open=false;}
+    el.textContent=label;el.className="status "+(open?"open":"closed");
+    const showFull=d.full&&!d.closed;
+    document.getElementById("full").style.display=showFull?"block":"none";
+    document.getElementById("normal").style.display=showFull?"none":"block";
     document.getElementById("updated").textContent="最後更新時間："+new Date(d.updated).toLocaleString("zh-TW",{hour12:false});
   }catch(e){
     document.getElementById("updated").textContent="資料更新中…";
