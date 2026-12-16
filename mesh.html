@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GLIMMER MESH // 節點監控</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI","Noto Sans TC",system-ui,sans-serif;color:#d7f9ff;
+background:#020812;background-image:linear-gradient(rgba(0,229,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.06) 1px,transparent 1px);background-size:42px 42px;min-height:100vh}
+.wrap{max-width:1280px;margin:auto;padding:28px 20px 40px}
+header{text-align:center;margin-bottom:8px}
+h1{margin:0;font-size:clamp(30px,5vw,56px);letter-spacing:.18em;color:#7df9ff;text-shadow:0 0 18px rgba(0,229,255,.8),0 0 46px rgba(0,229,255,.35)}
+.sub{color:#5eead4;letter-spacing:.35em;font-size:13px;margin-top:6px}
+#clock{text-align:center;color:#67e8f9;font-family:ui-monospace,monospace;margin:14px 0 22px}
+.chain{display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:wrap;margin-bottom:26px;font-family:ui-monospace,monospace;font-size:13px}
+.chain .pt{border:1px solid #22d3ee;border-radius:999px;padding:5px 12px;color:#a5f3fc;background:rgba(8,47,73,.6);box-shadow:0 0 12px rgba(34,211,238,.35)}
+.chain .ln{width:34px;height:2px;background:linear-gradient(90deg,#164e63,#22d3ee,#164e63)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+.card{position:relative;border:1px solid rgba(34,211,238,.45);border-radius:14px;padding:18px;
+background:linear-gradient(160deg,rgba(8,47,73,.75),rgba(2,12,27,.9));box-shadow:0 0 22px rgba(0,229,255,.12),inset 0 0 30px rgba(0,229,255,.05)}
+.card::before{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;
+background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(125,249,255,.025) 3px 4px)}
+.card.warn{border-color:rgba(251,191,36,.7);box-shadow:0 0 22px rgba(251,191,36,.18)}
+.card.bad{border-color:rgba(248,113,113,.8);box-shadow:0 0 22px rgba(248,113,113,.25)}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.name{font-size:26px;font-weight:800;color:#ecfeff}
+.hex{font-family:ui-monospace,monospace;color:#67e8f9;font-size:13px}
+.badge{font-family:ui-monospace,monospace;font-size:12px;padding:4px 10px;border-radius:4px;border:1px solid}
+.badge.ok{color:#4ade80;border-color:#4ade80;box-shadow:0 0 10px rgba(74,222,128,.4)}
+.badge.warn{color:#fbbf24;border-color:#fbbf24}
+.badge.bad{color:#f87171;border-color:#f87171}
+.batt{display:flex;align-items:center;gap:16px;margin:16px 0 6px}
+.ring{width:92px;height:92px;flex:none}
+.ring .bg{stroke:rgba(103,232,249,.15)}
+.ring .fg{stroke:#22d3ee;filter:drop-shadow(0 0 6px rgba(34,211,238,.8));transition:stroke-dashoffset 1s}
+.ring text{fill:#ecfeff;font-size:21px;font-weight:800}
+.bar{height:8px;background:rgba(103,232,249,.12);border-radius:4px;overflow:hidden;margin:8px 0 14px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#0891b2,#22d3ee,#a5f3fc);box-shadow:0 0 10px rgba(34,211,238,.7)}
+.rows{font-family:ui-monospace,monospace;font-size:13.5px;line-height:1.9;color:#a5f3fc}
+.rows b{color:#ecfeff;float:right;font-weight:600}
+.rows .alert{color:#fbbf24}
+footer{text-align:center;color:#475569;font-size:12px;margin-top:28px;font-family:ui-monospace,monospace}
+</style></head><body><div class="wrap">
+<header><h1>GLIMMER MESH</h1><div class="sub">MESHTASTIC NODE MONITOR</div></header>
+<div id="clock">--</div>
+<div class="chain" id="chain"></div>
+<div class="grid" id="grid"></div>
+<footer id="foot">資料來源 Liam Cottle Meshtastic Map API・每 60 秒自動更新</footer>
+</div>
+<script>
+const API="https://mesh-nodes.borchengshi.workers.dev/";
+const ORDER=["中林131","嘉義6A","中埔A3","南靖98","後壁73","新營32"];
+function age(iso){if(!iso)return 1e9;return (Date.now()-new Date(iso))/36e5;}
+function ageText(h){return h<1?Math.round(h*60)+" 分鐘前":h<48?h.toFixed(1)+" 小時前":(h/24).toFixed(1)+" 天前";}
+function ring(pct,color){
+ const c=2*Math.PI*40,off=c*(1-Math.max(0,Math.min(100,pct))/100);
+ return `<svg class="ring" viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="40" fill="none" stroke-width="8"/>
+ <circle class="fg" cx="50" cy="50" r="40" fill="none" stroke-width="8" stroke-linecap="round"
+ stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 50 50)" style="stroke:${color}"/>
+ <text x="50" y="57" text-anchor="middle">${pct}%</text></svg>`;
+}
+async function load(){
+ try{
+  const d=await (await fetch(API+"?v="+Date.now())).json();
+  const byName={};d.nodes.forEach(n=>byName[n.name]=n);
+  document.getElementById("chain").innerHTML=ORDER.map((n,i)=>
+    (i?'<span class="ln"></span>':'')+`<span class="pt">${n}</span>`).join("");
+  document.getElementById("grid").innerHTML=ORDER.map(name=>{
+   const n=byName[name];if(!n||n.error)return `<div class="card bad"><div class="name">${name}</div><div class="rows">讀取失敗</div></div>`;
+   const infoAge=age(n.updated_at),posAge=age(n.position_updated_at);
+   let level="ok",label="ONLINE";
+   if(n.battery<20||infoAge>18||posAge>24){level="bad";label="ALERT";}
+   else if(n.battery<60||posAge>12){level="warn";label="WATCH";}
+   const color=n.battery<20?"#f87171":n.battery<60?"#fbbf24":"#22d3ee";
+   return `<div class="card ${level==="ok"?"":level}">
+    <div class="top"><div><div class="name">${name}</div>
+    <div class="hex">${n.long_name||""}・${n.short_name||""}・${n.role||""}</div></div>
+    <span class="badge ${level}">${label}</span></div>
+    <div class="batt">${ring(n.battery,color)}
+     <div style="flex:1"><div class="rows">
+      電壓 <b>${n.voltage?n.voltage.toFixed(2)+" V":"—"}</b><br>
+      硬體 <b>${(n.hardware||"").replace("HELTEC_MESH_NODE_","").replace("HELTEC_","")}</b><br>
+      頻道利用率 <b>${n.channel_utilization?n.channel_utilization.toFixed(2)+"%":"—"}</b><br>
+      發射利用率 <b>${n.air_util_tx?n.air_util_tx.toFixed(2)+"%":"—"}</b>
+     </div></div></div>
+    <div class="bar"><i style="width:${n.battery}%"></i></div>
+    <div class="rows">
+     最後回傳 <b class="${infoAge>18?"alert":""}">${ageText(infoAge)}</b><br>
+     最後定位 <b class="${posAge>24?"alert":""}">${ageText(posAge)}</b><br>
+     座標 <b>${n.lat.toFixed(6)}, ${n.lon.toFixed(6)}</b><br>
+     定位精度 <b>precision ${n.precision}${n.precision===15?"（格子約1.46km）":"（完整）"}</b><br>
+     開機時間 <b>${n.uptime_seconds?Math.floor(n.uptime_seconds/86400)+" 天":"—"}</b>
+    </div></div>`;
+  }).join("");
+  document.getElementById("foot").textContent="資料來源 Liam Cottle Meshtastic Map API・每 60 秒自動更新・最後更新 "+
+    new Date(d.updated).toLocaleString("zh-TW",{hour12:false});
+ }catch(e){
+  document.getElementById("foot").textContent="資料載入失敗，60 秒後自動重試";
+ }
+}
+setInterval(()=>{document.getElementById("clock").textContent=
+ new Date().toLocaleString("zh-TW",{hour12:false})+" TAIPEI";},1000);
+load();setInterval(load,60000);
+</script></body></html>
