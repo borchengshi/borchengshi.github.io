@@ -1,6 +1,8 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GLIMMER MESH // 節點監控</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI","Noto Sans TC",system-ui,sans-serif;color:#d7f9ff;
@@ -37,11 +39,22 @@ background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(125,249,255,.02
 .rows{font-family:ui-monospace,monospace;font-size:13.5px;line-height:1.9;color:#a5f3fc}
 .rows b{color:#ecfeff;float:right;font-weight:600}
 .rows .alert{color:#fbbf24}
+#map{height:440px;border:1px solid rgba(34,211,238,.45);border-radius:14px;margin-bottom:18px;box-shadow:0 0 22px rgba(0,229,255,.15);background:#020812}
+.leaflet-container{background:#020812;font-family:inherit}
+.node-label{background:rgba(2,12,27,.85)!important;border:1px solid #22d3ee!important;color:#a5f3fc!important;font-weight:700;box-shadow:0 0 10px rgba(34,211,238,.5)}
+.node-label::before{display:none}
+.panel{border:1px solid rgba(34,211,238,.45);border-radius:14px;padding:16px;margin-bottom:18px;background:linear-gradient(160deg,rgba(8,47,73,.75),rgba(2,12,27,.9))}
+.panel h2{margin:0 0 10px;font-size:18px;letter-spacing:.2em;color:#7df9ff}
+#trend{width:100%;height:300px;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-family:ui-monospace,monospace;font-size:13px;margin-top:8px}
+.legend i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:6px}
 footer{text-align:center;color:#475569;font-size:12px;margin-top:28px;font-family:ui-monospace,monospace}
 </style></head><body><div class="wrap">
 <header><h1>GLIMMER MESH</h1><div class="sub">MESHTASTIC NODE MONITOR</div></header>
 <div id="clock">--</div>
 <div class="chain" id="chain"></div>
+<div id="map"></div>
+<div class="panel"><h2>近 72 小時電量趨勢</h2><canvas id="trend"></canvas><div class="legend" id="legend"></div></div>
 <div class="grid" id="grid"></div>
 <footer id="foot">資料來源 Liam Cottle Meshtastic Map API・每 60 秒自動更新</footer>
 </div>
@@ -90,13 +103,64 @@ async function load(){
      開機時間 <b>${n.uptime_seconds?Math.floor(n.uptime_seconds/86400)+" 天":"—"}</b>
     </div></div>`;
   }).join("");
+  drawMap(d.nodes);
   document.getElementById("foot").textContent="資料來源 Liam Cottle Meshtastic Map API・每 60 秒自動更新・最後更新 "+
     new Date(d.updated).toLocaleString("zh-TW",{hour12:false});
  }catch(e){
   document.getElementById("foot").textContent="資料載入失敗，60 秒後自動重試";
  }
 }
+const COLORS={"中林131":"#f87171","嘉義6A":"#38bdf8","中埔A3":"#4ade80","南靖98":"#fbbf24","後壁73":"#c084fc","新營32":"#22d3ee"};
+let map,markers={};
+function initMap(){
+ map=L.map("map",{scrollWheelZoom:false}).setView([23.45,120.42],10);
+ L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+  {attribution:"© OpenStreetMap © CARTO",maxZoom:18}).addTo(map);
+}
+function drawMap(nodes){
+ if(!map)initMap();
+ const pts=[];
+ for(const n of nodes){
+  if(!n.lat)continue;pts.push([n.lat,n.lon]);
+  const html=`<div style="width:16px;height:16px;border-radius:50%;background:${COLORS[n.name]};border:2px solid #fff;box-shadow:0 0 14px ${COLORS[n.name]}"></div>`;
+  const icon=L.divIcon({html,className:"",iconSize:[16,16],iconAnchor:[8,8]});
+  if(markers[n.name]){markers[n.name].setLatLng([n.lat,n.lon]);}
+  else{markers[n.name]=L.marker([n.lat,n.lon],{icon}).addTo(map)
+    .bindTooltip(`${n.name} ${n.battery}%`,{permanent:true,direction:"top",offset:[0,-12],className:"node-label"});}
+  markers[n.name].setTooltipContent(`${n.name} ${n.battery}%`);
+ }
+ if(pts.length&&!drawMap.done){map.fitBounds(pts,{padding:[40,40]});drawMap.done=true;
+  const chain=ORDER.map(n=>nodes.find(x=>x.name===n)).filter(n=>n&&n.lat).map(n=>[n.lat,n.lon]);
+  L.polyline(chain,{color:"#22d3ee",weight:2,dashArray:"6 8",opacity:.7}).addTo(map);}
+}
+async function loadTrend(){
+ try{
+  const d=await (await fetch(API+"history?v="+Date.now())).json();
+  const cv=document.getElementById("trend"),ctx=cv.getContext("2d");
+  const W=cv.width=cv.clientWidth*2,H=cv.height=600;ctx.scale(1,1);
+  const pad={l:70,r:30,t:30,b:60},iw=W-pad.l-pad.r,ih=H-pad.t-pad.b;
+  const now=Date.now(),t0=now-72*36e5;
+  ctx.clearRect(0,0,W,H);ctx.font="24px ui-monospace,monospace";
+  for(let v=0;v<=100;v+=20){const y=pad.t+ih*(1-v/100);
+   ctx.strokeStyle=v===20?"rgba(248,113,113,.6)":"rgba(103,232,249,.15)";
+   ctx.setLineDash(v===20?[8,8]:[]);ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();
+   ctx.setLineDash([]);ctx.fillStyle="#67e8f9";ctx.fillText(v+"%",8,y+8);}
+  for(let h=0;h<=72;h+=12){const x=pad.l+iw*h/72;
+   ctx.strokeStyle="rgba(103,232,249,.1)";ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,H-pad.b);ctx.stroke();
+   ctx.fillStyle="#67e8f9";const dt=new Date(t0+h*36e5);
+   ctx.fillText(`${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2,"0")}:00`,x-52,H-18);}
+  for(const s of d.series){
+   ctx.strokeStyle=COLORS[s.name]||"#fff";ctx.lineWidth=3.5;
+   ctx.shadowColor=COLORS[s.name];ctx.shadowBlur=8;ctx.beginPath();
+   s.points.forEach((p,i)=>{const x=pad.l+iw*(p.t-t0)/(72*36e5),y=pad.t+ih*(1-p.b/100);
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+   ctx.stroke();ctx.shadowBlur=0;
+  }
+  document.getElementById("legend").innerHTML=ORDER.map(n=>
+   `<span><i style="background:${COLORS[n]}"></i>${n}</span>`).join("");
+ }catch(e){}
+}
 setInterval(()=>{document.getElementById("clock").textContent=
  new Date().toLocaleString("zh-TW",{hour12:false})+" TAIPEI";},1000);
-load();setInterval(load,60000);
+load();setInterval(load,60000);loadTrend();setInterval(loadTrend,300000);
 </script></body></html>
