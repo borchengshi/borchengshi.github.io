@@ -70,6 +70,18 @@ setInterval(()=>{
 const VERDICT_CLASS={ml_gate_held:"ok",confirmed:"warn",fast_path:"warn",
  dropped:"bad",noise_k_dropped:"bad",noise_k_muted:"bad",axis_dropped:"bad",
  trust_blocked:"bad",fast_path_rejected:"bad"};
+const VERDICT_TEXT={
+ ml_gate_held:"弱訊號，AI 複核未通過（正常過濾）",
+ confirmed:"鄰站附和，算進地震事件",
+ fast_path:"單站先發預警，事件成立",
+ fast_path_rejected:"單站先行觸發，未建立事件、未發報",
+ dropped:"鄰站未附和，視為雜訊丟棄",
+ noise_k_dropped:"未超過調高後的雜訊門檻，不採用",
+ noise_k_muted:"測站太吵已暫時停用，不參與預警",
+ axis_dropped:"單軸異常跳動，暫停預警 5 分鐘",
+ trust_blocked:"剛誤觸暫停中，這次觸發不採用",
+ NONE:"判斷中"
+};
 async function loadTriggers(){
   try{
     const d=await (await fetch(TRIGGER_API+"?v="+Date.now())).json();
@@ -77,7 +89,7 @@ async function loadTriggers(){
       `${d.events[0].place}・${d.events[0].floor} 樓・${d.events[0].net}`;
     document.getElementById("rows").innerHTML=d.events.length?d.events.map(e=>`<tr>
       <td>${e.time}</td><td>${e.trust}</td><td>${e.score}</td>
-      <td class="verdict ${VERDICT_CLASS[e.verdicts[0]]||"warn"}">${e.verdicts.join("、")}</td>
+      <td class="verdict ${VERDICT_CLASS[e.verdicts[0]]||"warn"}">${e.verdicts.map(v=>VERDICT_TEXT[v]||v).join("、")}</td>
       <td>${e.nodes.join("、")}</td></tr>`).join("")
       :'<tr><td colspan="5">近 24 小時無觸發紀錄</td></tr>';
     document.getElementById("updated").textContent="觸發紀錄最後更新："+
