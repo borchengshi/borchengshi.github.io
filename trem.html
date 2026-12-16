@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="1800">
+<title>TREM 測站 1DEEC3C 即時資訊</title>
+<style>
+body{font-family:"Noto Sans TC",system-ui,sans-serif;background:#0f2e3d;color:#fff;margin:0;padding:3vh 3vw}
+.wrap{max-width:1200px;margin:auto}
+h1{font-size:clamp(28px,4vw,52px);margin:0;text-align:center;letter-spacing:.08em}
+.sub{text-align:center;color:#bae6fd;margin:1vh 0 3vh;font-size:clamp(15px,1.8vw,22px)}
+.grid{display:flex;gap:2vw;flex-wrap:wrap}
+.box{background:rgba(255,255,255,.08);border-radius:20px;padding:2.5vh 2vw;flex:1 1 200px;text-align:center;box-sizing:border-box}
+.label{color:#bae6fd;font-size:clamp(16px,2vw,26px)}
+.value{font-size:clamp(44px,6.5vw,96px);font-weight:900;line-height:1.2}
+.unit{color:#bae6fd}
+#online.on{color:#4ade80}#online.off{color:#f87171}
+h2{margin:4vh 0 1.5vh;font-size:clamp(20px,2.6vw,32px)}
+table{width:100%;border-collapse:collapse;font-size:clamp(13px,1.6vw,19px)}
+th,td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.15);text-align:left}
+th{color:#bae6fd}
+.verdict{font-weight:700}.ok{color:#4ade80}.warn{color:#fbbf24}.bad{color:#f87171}
+#updated{margin-top:3vh;color:#94a3b8;text-align:center}
+</style></head><body><div class="wrap">
+<h1>TREM 測站 1DEEC3C</h1>
+<div class="sub" id="place">臺南市新營區・3 樓・ES-Pro</div>
+<div class="grid">
+ <div class="box"><div class="label">即時震度</div><div class="value" id="intensity">—</div><div class="unit">JMA 計測震度</div></div>
+ <div class="box"><div class="label">PGA</div><div class="value" id="pga">—</div><div class="unit">gal</div></div>
+ <div class="box"><div class="label">測站狀態</div><div class="value" id="online">連線中</div><div class="unit" id="lastseen"></div></div>
+</div>
+<h2>近 24 小時觸發紀錄</h2>
+<table><thead><tr><th>觸發時間</th><th>信任狀態</th><th>信任分數</th><th>判定結果</th><th>發報節點</th></tr></thead>
+<tbody id="rows"><tr><td colspan="5">載入中…</td></tr></tbody></table>
+<div id="updated"></div>
+</div>
+<script>
+const STATION="1DEEC3C";
+const TRIGGER_API="https://trem-station.borchengshi.workers.dev/";
+let lastSeen=0;
+async function decode(b64){
+  const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+  const stream=new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return JSON.parse(await new Response(stream).text());
+}
+function connect(){
+  const es=new EventSource("https://api.lb.exptech.dev/api/v1/trem/sse/rts?mode=live");
+  es.onmessage=async e=>{
+    if(!e.data.startsWith("H4s"))return;
+    try{
+      const d=await decode(e.data);
+      const st=d.stations&&d.stations[STATION];
+      const el=document.getElementById("online");
+      if(st){
+        lastSeen=Date.now();
+        document.getElementById("intensity").textContent=st.i.toFixed(1);
+        document.getElementById("intensity").style.color=st.i>=2?"#f87171":st.i>=0.5?"#fbbf24":"#fff";
+        document.getElementById("pga").textContent=st.pga.toFixed(2);
+        el.textContent="在線";el.className="value on";
+        document.getElementById("lastseen").textContent="最後回傳 "+new Date().toLocaleTimeString("zh-TW",{hour12:false});
+      }
+    }catch(err){}
+  };
+  es.onerror=()=>{es.close();setTimeout(connect,3000);};
+}
+setInterval(()=>{
+  if(lastSeen&&Date.now()-lastSeen>15000){
+    const el=document.getElementById("online");
+    el.textContent="離線";el.className="value off";
+  }
+},5000);
+const VERDICT_CLASS={ml_gate_held:"ok",confirmed:"warn",fast_path:"warn",
+ dropped:"bad",noise_k_dropped:"bad",noise_k_muted:"bad",axis_dropped:"bad",
+ trust_blocked:"bad",fast_path_rejected:"bad"};
+async function loadTriggers(){
+  try{
+    const d=await (await fetch(TRIGGER_API+"?v="+Date.now())).json();
+    if(d.events.length)document.getElementById("place").textContent=
+      `${d.events[0].place}・${d.events[0].floor} 樓・${d.events[0].net}`;
+    document.getElementById("rows").innerHTML=d.events.length?d.events.map(e=>`<tr>
+      <td>${e.time}</td><td>${e.trust}</td><td>${e.score}</td>
+      <td class="verdict ${VERDICT_CLASS[e.verdicts[0]]||"warn"}">${e.verdicts.join("、")}</td>
+      <td>${e.nodes.join("、")}</td></tr>`).join("")
+      :'<tr><td colspan="5">近 24 小時無觸發紀錄</td></tr>';
+    document.getElementById("updated").textContent="觸發紀錄最後更新："+
+      new Date(d.updated).toLocaleString("zh-TW",{hour12:false})+"（每 5 分鐘自動刷新）";
+  }catch(err){
+    document.getElementById("updated").textContent="觸發紀錄載入失敗，稍後自動重試";
+  }
+}
+connect();loadTriggers();setInterval(loadTriggers,300000);
+</script></body></html>
