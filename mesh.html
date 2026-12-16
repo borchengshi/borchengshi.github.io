@@ -39,8 +39,9 @@ background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(125,249,255,.02
 .rows{font-family:ui-monospace,monospace;font-size:13.5px;line-height:1.9;color:#a5f3fc}
 .rows b{color:#ecfeff;float:right;font-weight:600}
 .rows .alert{color:#fbbf24}
-#map{height:440px;border:1px solid rgba(34,211,238,.45);border-radius:14px;margin-bottom:18px;box-shadow:0 0 22px rgba(0,229,255,.15);background:#020812}
+#map{height:440px;margin-top:18px;border:1px solid rgba(34,211,238,.45);border-radius:14px;margin-bottom:18px;box-shadow:0 0 22px rgba(0,229,255,.15);background:#020812}
 .leaflet-container{background:#020812;font-family:inherit}
+.leaflet-tile{filter:invert(90%) hue-rotate(180deg) brightness(.85) contrast(1.05) saturate(.7)}
 .node-label{background:rgba(2,12,27,.85)!important;border:1px solid #22d3ee!important;color:#a5f3fc!important;font-weight:700;box-shadow:0 0 10px rgba(34,211,238,.5)}
 .node-label::before{display:none}
 .panel{border:1px solid rgba(34,211,238,.45);border-radius:14px;padding:16px;margin-bottom:18px;background:linear-gradient(160deg,rgba(8,47,73,.75),rgba(2,12,27,.9))}
@@ -53,9 +54,9 @@ footer{text-align:center;color:#475569;font-size:12px;margin-top:28px;font-famil
 <header><h1>GLIMMER MESH</h1><div class="sub">MESHTASTIC NODE MONITOR</div></header>
 <div id="clock">--</div>
 <div class="chain" id="chain"></div>
+<div class="grid" id="grid"></div>
 <div id="map"></div>
 <div class="panel"><h2>近 72 小時電量趨勢</h2><canvas id="trend"></canvas><div class="legend" id="legend"></div></div>
-<div class="grid" id="grid"></div>
 <footer id="foot">資料來源 Liam Cottle Meshtastic Map API・每 60 秒自動更新</footer>
 </div>
 <script>
@@ -114,8 +115,8 @@ const COLORS={"中林131":"#f87171","嘉義6A":"#38bdf8","中埔A3":"#4ade80","�
 let map,markers={};
 function initMap(){
  map=L.map("map",{scrollWheelZoom:false}).setView([23.45,120.42],10);
- L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-  {attribution:"© OpenStreetMap © CARTO",maxZoom:18}).addTo(map);
+ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(map);
 }
 function drawMap(nodes){
  if(!map)initMap();
