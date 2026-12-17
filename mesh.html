@@ -136,7 +136,7 @@ function drawMap(nodes){
   if(!n.lat)continue;pts.push([n.lat,n.lon]);
   const util=Math.max(0,Math.min(10,n.channel_utilization||0));
   const dur=(2.8-util*0.21).toFixed(2);
-  const halo=Math.round(160+util*70);
+  const halo=Math.round(80+util*35);
   const html=`<div class="node-dot" style="width:16px;height:16px;background:${COLORS[n.name]};--c:${COLORS[n.name]};--dur:${dur}s;--halo:${halo}px"></div>`;
   const icon=L.divIcon({html,className:"",iconSize:[16,16],iconAnchor:[8,8]});
   if(markers[n.name]){markers[n.name].setLatLng([n.lat,n.lon]);markers[n.name].setIcon(icon);}
