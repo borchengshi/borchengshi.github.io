@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="600">
+<title>大川動物醫院 即時門診資訊</title>
+<style>
+body{font-family:"Noto Sans TC",system-ui,sans-serif;background:#0f2e3d;color:#fff;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.wrap{text-align:center;padding:3vh 4vw;width:100%}
+.hospital{font-size:clamp(36px,5vw,72px);font-weight:700;color:#fff;letter-spacing:.1em;margin-bottom:1vh}
+h1{font-size:clamp(36px,5vw,72px);margin:0 0 2vh;letter-spacing:.1em}
+.status{font-size:clamp(40px,6vw,96px);font-weight:900;margin:1.5vh 0}
+.open{color:#4ade80}.closed{color:#fbbf24}
+.grid{display:flex;gap:3vw;justify-content:center;flex-wrap:wrap;margin-top:3vh}
+.box{background:rgba(255,255,255,.08);border-radius:24px;padding:2.5vh 3vw;flex:1 1 0;max-width:38vw;box-sizing:border-box}
+.box .label{font-size:clamp(20px,2.4vw,36px);color:#bae6fd}
+.box .value{font-size:clamp(52px,7vw,116px);font-weight:900;line-height:1.15}
+.box .unit{font-size:clamp(20px,2.4vw,36px);color:#bae6fd}
+.rooms{display:flex;gap:3vw;justify-content:center;flex-wrap:wrap;margin-top:3vh}
+.room{background:rgba(74,222,128,.1);border:2px solid rgba(74,222,128,.45);border-radius:24px;padding:2.5vh 3vw;flex:1 1 0;max-width:38vw;box-sizing:border-box}
+.room .rlabel{font-size:clamp(22px,2.8vw,42px);font-weight:800;color:#4ade80;letter-spacing:.1em}
+.room .rinfo{font-size:clamp(26px,3.4vw,52px);font-weight:700;line-height:1.4;margin-top:1vh}
+.room .rsub{font-size:clamp(20px,2.4vw,36px);color:#bae6fd}
+#full{display:none}
+#full .big{font-size:clamp(52px,9vw,140px);font-weight:900;color:#f87171;margin:3vh 0}
+#full p{font-size:clamp(24px,3.4vw,48px)}
+#updated{margin-top:4vh;color:#94a3b8;font-size:clamp(16px,1.8vw,26px)}
+</style></head><body><div class="wrap">
+<div class="hospital">大川動物醫院</div>
+<h1>即時門診資訊</h1>
+<div id="normal">
+  <div class="status" id="clinicStatus">—</div>
+  <div class="grid">
+    <div class="box"><div class="label">待診人數</div><div class="value" id="count">—</div><div class="unit">位</div></div>
+    <div class="box"><div class="label">預估待診時間</div><div class="value" id="wait">—</div><div class="unit">分鐘</div></div>
+  </div>
+  <div class="rooms">
+    <div class="room"><div class="rlabel">診間(1) 看診中</div><div class="rinfo" id="room1">—</div><div class="rsub" id="room1sub"></div></div>
+    <div class="room"><div class="rlabel">診間(2) 看診中</div><div class="rinfo" id="room2">—</div><div class="rsub" id="room2sub"></div></div>
+  </div>
+</div>
+<div id="full">
+  <div class="big">門診滿載</div>
+  <p>目前待診人數較多，暫停掛號<br>造成不便，敬請見諒</p>
+</div>
+<div id="updated"></div>
+</div>
+<script>
+const API="https://dachuan-queue.borchengshi.workers.dev";
+function clinicStatus(now){
+  const m=now.getHours()*60+now.getMinutes();
+  if(m>=540&&m<720) return ["上午門診",true];
+  if(m>=840&&m<1080) return ["下午門診",true];
+  if(m>=1080&&m<1200) return ["晚間門診",true];
+  return ["休診中",false];
+}
+async function refresh(){
+  let [label,open]=clinicStatus(new Date());
+  const el=document.getElementById("clinicStatus");
+  try{
+    const d=await (await fetch(API+"/public?v="+Date.now())).json();
+    document.getElementById("count").textContent=d.count;
+    document.getElementById("wait").textContent=d.wait;
+    (d.rooms||[]).forEach(r=>{
+      const info=document.getElementById("room"+r.room);
+      const sub=document.getElementById("room"+r.room+"sub");
+      if(r.record){info.textContent=r.record+(r.name?"・"+r.name:"");sub.textContent="看診醫師："+(r.doctor||"");}
+      else{info.textContent="目前空診";sub.textContent="";}
+    });
+    if(d.closed){label="休診中";open=false;}
+    el.textContent=label;el.className="status "+(open?"open":"closed");
+    const showFull=d.full&&!d.closed;
+    document.getElementById("full").style.display=showFull?"block":"none";
+    document.getElementById("normal").style.display=showFull?"none":"block";
+    document.getElementById("updated").textContent="最後更新時間："+new Date(d.updated).toLocaleString("zh-TW",{hour12:false});
+  }catch(e){
+    document.getElementById("updated").textContent="資料更新中…";
+  }
+}
+refresh();setInterval(refresh,15000);
+</script></body></html>
