@@ -2,18 +2,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>大川動物醫院 門診掛號輸入</title>
 <style>
-body{font-family:"Noto Sans TC",system-ui,sans-serif;background:#f3f6f9;margin:0;padding:20px;color:#1f2937}
+body{font-family:"Noto Sans TC",system-ui,sans-serif;background:#e3f6fd;margin:0;padding:20px;color:#1f2937}
 .wrap{max-width:1100px;margin:auto;display:grid;grid-template-columns:380px 1fr;gap:20px}
 @media(max-width:800px){.wrap{grid-template-columns:1fr}}
 .card{background:#fff;border-radius:16px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
 h1{font-size:26px;margin:0 0 16px}label{display:block;margin:14px 0 6px;font-weight:600}
 input[type=text],select{width:100%;box-sizing:border-box;padding:12px;font-size:18px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}
 .species{display:flex;gap:10px}.species button{flex:1;padding:12px;font-size:18px;border-radius:10px;border:2px solid #cbd5e1;background:#fff;cursor:pointer}
-.species button.on{border-color:#0e7490;background:#ecfeff;font-weight:700}
+.species button.on{border-color:#65a30d;background:#ecfccb;font-weight:700}
 .big{width:100%;padding:16px;font-size:20px;font-weight:700;border:0;border-radius:12px;cursor:pointer;margin-top:18px}
-#add{background:#0e7490;color:#fff}#pause{background:#f59e0b;color:#fff}#pause.paused{background:#dc2626}
+#add{background:#65a30d;color:#fff}#pause{background:#f59e0b;color:#fff}#pause.paused{background:#dc2626}
 .item{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:10px;cursor:pointer;flex-wrap:wrap}
-.item:hover{background:#f8fafc}.num{font-size:22px;font-weight:800;color:#0e7490;min-width:36px;text-align:center}
+.item:hover{background:#f8fafc}.num{font-size:22px;font-weight:800;color:#65a30d;min-width:36px;text-align:center}
 .info{flex:1;min-width:150px}.info b{font-size:19px}.sub{color:#6b7280;font-size:14px}
 .st{padding:6px 12px;border-radius:999px;font-weight:700;font-size:14px}
 .待診中{background:#e0f2fe;color:#075985}.看診中{background:#dcfce7;color:#166534}
@@ -35,7 +35,7 @@ input[type=text],select{width:100%;box-sizing:border-box;padding:12px;font-size:
 <button class="big" id="pause">暫停掛號</button>
 <button class="big" id="close" style="background:#475569;color:#fff">臨時休診</button>
 <div id="msg"></div><div class="hint">點列表項目可切換狀態（待診中→看診中→配藥中→檢驗中→待診中）；列表中也可直接切換醫師與診間；點「移除」刪除掛號。</div></div>
-<div class="card"><h1>掛號列表 <span id="count" style="color:#0e7490"></span></h1><div id="list"></div></div>
+<div class="card"><h1>掛號列表 <span id="count" style="color:#65a30d"></span></h1><div id="list"></div></div>
 </div>
 <script>
 const API="https://dachuan-queue.borchengshi.workers.dev";
