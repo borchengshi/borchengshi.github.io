@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新營義消分隊救災即時資訊面板</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:#14171c;color:#e8ecf1}
+header{background:linear-gradient(90deg,#7f1d1d,#b91c1c 55%,#7f1d1d);padding:14px 20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:3px solid #f59e0b}
+h1{margin:0;font-size:clamp(20px,3.4vw,34px);letter-spacing:2px}
+.sub{font-size:13px;opacity:.9}
+.stats{display:flex;gap:10px;flex-wrap:wrap;padding:12px 16px 0}
+.stat{background:#1e242e;border:1px solid #333d4d;border-top:3px solid #64748b;border-radius:8px;padding:8px 16px;min-width:110px;text-align:center}
+.stat b{font-size:26px;display:block}.stat span{font-size:12px;color:#9fb0c3}
+.stat.dis{border-top-color:#ef4444}.stat.car{border-top-color:#f59e0b}.stat.med{border-top-color:#38bdf8}
+main{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 16px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.panel{background:#1a2029;border:1px solid #333d4d;border-radius:10px;overflow:hidden}
+.panel h2{margin:0;padding:10px 14px;font-size:16px;background:#222b38;border-bottom:1px solid #333d4d;letter-spacing:1px}
+#map{height:520px;background:#0f1319}
+#list{max-height:520px;overflow:auto}
+.ev{padding:10px 14px;border-bottom:1px solid #2a3342;cursor:pointer}
+.ev:hover{background:#222b38}
+.tag{display:inline-block;padding:1px 8px;border-radius:4px;font-size:12px;font-weight:700;color:#fff;margin-right:6px}
+.tag.災害{background:#dc2626}.tag.車禍{background:#d97706}.tag.救護{background:#0284c7}
+.ev .place{font-weight:700;font-size:16px}
+.ev .meta{font-size:13px;color:#9fb0c3;margin-top:3px}
+.empty{padding:28px;text-align:center;color:#9fb0c3}
+footer{padding:0 16px 16px;font-size:12px;color:#7d8da1}
+.pin{width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 10px rgba(0,0,0,.6)}
+</style></head><body>
+<header><div><h1>🚒 新營義消分隊救災即時資訊面板</h1>
+<div class="sub">轄區：新營區・柳營區・鹽水區・後壁區・白河區・東山區</div></div>
+<div class="sub" id="upd">載入中…</div></header>
+<div class="stats">
+<div class="stat dis"><b id="nDis">-</b><span>災害案件</span></div>
+<div class="stat car"><b id="nCar">-</b><span>車禍案件</span></div>
+<div class="stat med"><b id="nMed">-</b><span>救護案件</span></div>
+<div class="stat"><b id="nAll">-</b><span>轄區總件數</span></div>
+</div>
+<main>
+<section class="panel"><h2>事件列表（災害／車禍／救護）</h2><div id="list"><div class="empty">載入中…</div></div></section>
+<section class="panel"><h2>事件地圖</h2><div id="map"></div></section>
+</main>
+<footer>資料來源：臺南市政府消防局「即時災情」公開頁面。救護案件地點依個資規定僅顯示至行政區，地圖標示於區中心附近；有路名者定位至路名附近，實際位置以消防局通報為準。每 15 秒自動更新。</footer>
+<script>
+const API="https://fire-panel.borchengshi.workers.dev/";
+const CENTER={"新營區":[23.307,120.311],"柳營區":[23.277,120.314],"鹽水區":[23.321,120.263],"後壁區":[23.366,120.358],"白河區":[23.348,120.415],"東山區":[23.323,120.403]};
+const COLOR={"災害":"#dc2626","車禍":"#d97706","救護":"#0284c7"};
+const map=L.map("map").setView([23.325,120.335],11);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
+let markers=[];
+const geoCache=JSON.parse(localStorage.getItem("fireGeo")||"{}");
+async function geocode(ev){
+ const road=ev.place.replace(/^台南市/,"").replace(ev.area,"").trim();
+ if(!road)return CENTER[ev.area];
+ const q="台南市"+ev.area+road;
+ if(geoCache[q])return geoCache[q];
+ try{
+  const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(q));
+  const d=await r.json();
+  if(d[0]){const p=[+d[0].lat,+d[0].lon];geoCache[q]=p;localStorage.setItem("fireGeo",JSON.stringify(geoCache));return p;}
+ }catch(e){}
+ return CENTER[ev.area];
+}
+async function load(){
+ try{
+  const r=await fetch(API);const d=await r.json();
+  if(d.error)throw new Error(d.error);
+  const evs=d.events;
+  document.getElementById("nDis").textContent=evs.filter(e=>e.kind==="災害").length;
+  document.getElementById("nCar").textContent=evs.filter(e=>e.kind==="車禍").length;
+  document.getElementById("nMed").textContent=evs.filter(e=>e.kind==="救護").length;
+  document.getElementById("nAll").textContent=evs.length;
+  document.getElementById("upd").textContent="最後更新 "+new Date().toLocaleTimeString("zh-TW",{hour12:false})+"（每 15 秒自動更新）";
+  const list=document.getElementById("list");
+  list.innerHTML=evs.length?evs.map((e,i)=>`<div class="ev" data-i="${i}"><span class="tag ${e.kind}">${e.kind}</span><span class="place">${e.place}</span>
+   <div class="meta">${e.time}｜案類：${e.type}｜派遣：${e.unit}｜狀況：${e.status}</div></div>`).join("")
+   :'<div class="empty">目前轄區六區無即時案件</div>';
+  markers.forEach(m=>map.removeLayer(m));markers=[];
+  for(let i=0;i<evs.length;i++){
+   const e=evs[i],p=await geocode(e);
+   const m=L.marker(p,{icon:L.divIcon({className:"",html:`<div class="pin" style="background:${COLOR[e.kind]}"></div>`,iconSize:[18,18],iconAnchor:[9,9]})})
+    .addTo(map).bindPopup(`<b>${e.kind}｜${e.type}</b><br>${e.place}<br>${e.time}<br>派遣：${e.unit}｜${e.status}`);
+   markers.push(m);
+   const el=list.querySelector(`[data-i="${i}"]`);
+   if(el)el.onclick=()=>{map.setView(p,14);m.openPopup();};
+  }
+ }catch(err){
+  document.getElementById("upd").textContent="資料更新失敗，15 秒後重試";
+ }
+}
+load();setInterval(load,15000);
+</script></body></html>
