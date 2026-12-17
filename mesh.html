@@ -48,9 +48,13 @@ background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(125,249,255,.02
 .leaflet-tile{filter:invert(90%) hue-rotate(180deg) brightness(.85) contrast(1.05) saturate(.7)}
 .node-label{background:rgba(2,12,27,.85)!important;border:1px solid #22d3ee!important;color:#a5f3fc!important;font-weight:700;font-size:11px!important;padding:1px 6px!important;line-height:1.3!important;box-shadow:0 0 8px rgba(34,211,238,.5)}
 .node-label::before{display:none}
-.node-dot{border-radius:50%;border:2px solid #fff;animation:nodePulse var(--dur,2s) ease-in-out infinite}
-@keyframes nodePulse{0%,100%{box-shadow:0 0 var(--glow-min,10px) var(--c),0 0 calc(var(--glow-min,10px)*2) var(--c),0 0 calc(var(--glow-min,10px)*3) var(--c)}
-50%{box-shadow:0 0 var(--glow-max,36px) var(--c),0 0 calc(var(--glow-max,36px)*1.8) var(--c),0 0 calc(var(--glow-max,36px)*2.6) var(--c)}}
+.node-dot{position:relative;border-radius:50%;border:2px solid #fff}
+.node-dot::after{content:"";position:absolute;left:50%;top:50%;width:var(--halo,120px);height:var(--halo,120px);
+transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+background:radial-gradient(circle,color-mix(in srgb,var(--c) 70%,transparent) 0%,color-mix(in srgb,var(--c) 35%,transparent) 35%,transparent 70%);
+animation:nodePulse var(--dur,2s) ease-in-out infinite}
+@keyframes nodePulse{0%,100%{opacity:.45;transform:translate(-50%,-50%) scale(.72)}
+50%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .panel{border:1px solid rgba(34,211,238,.45);border-radius:14px;padding:16px;margin-bottom:18px;background:linear-gradient(160deg,rgba(8,47,73,.75),rgba(2,12,27,.9))}
 .panel h2{margin:0 0 10px;font-size:18px;letter-spacing:.2em;color:#7df9ff}
 #trend{width:100%;height:300px;display:block}
@@ -132,8 +136,8 @@ function drawMap(nodes){
   if(!n.lat)continue;pts.push([n.lat,n.lon]);
   const util=Math.max(0,Math.min(10,n.channel_utilization||0));
   const dur=(2.8-util*0.21).toFixed(2);
-  const glowMin=Math.round(40+util*11),glowMax=Math.round(120+util*35);
-  const html=`<div class="node-dot" style="width:16px;height:16px;background:${COLORS[n.name]};--c:${COLORS[n.name]};--dur:${dur}s;--glow-min:${glowMin}px;--glow-max:${glowMax}px"></div>`;
+  const halo=Math.round(160+util*70);
+  const html=`<div class="node-dot" style="width:16px;height:16px;background:${COLORS[n.name]};--c:${COLORS[n.name]};--dur:${dur}s;--halo:${halo}px"></div>`;
   const icon=L.divIcon({html,className:"",iconSize:[16,16],iconAnchor:[8,8]});
   if(markers[n.name]){markers[n.name].setLatLng([n.lat,n.lon]);markers[n.name].setIcon(icon);}
   else{markers[n.name]=L.marker([n.lat,n.lon],{icon}).addTo(map)
