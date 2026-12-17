@@ -49,8 +49,8 @@ background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(125,249,255,.02
 .node-label{background:rgba(2,12,27,.85)!important;border:1px solid #22d3ee!important;color:#a5f3fc!important;font-weight:700;box-shadow:0 0 10px rgba(34,211,238,.5)}
 .node-label::before{display:none}
 .node-dot{border-radius:50%;border:2px solid #fff;animation:nodePulse var(--dur,2s) ease-in-out infinite}
-@keyframes nodePulse{0%,100%{box-shadow:0 0 var(--glow-min,6px) var(--c),0 0 calc(var(--glow-min,6px)*2) var(--c);transform:scale(1)}
-50%{box-shadow:0 0 var(--glow-max,20px) var(--c),0 0 calc(var(--glow-max,20px)*2.2) var(--c);transform:scale(var(--scale,1.25))}}
+@keyframes nodePulse{0%,100%{box-shadow:0 0 var(--glow-min,6px) var(--c),0 0 calc(var(--glow-min,6px)*2) var(--c)}
+50%{box-shadow:0 0 var(--glow-max,20px) var(--c),0 0 calc(var(--glow-max,20px)*2.2) var(--c)}}
 .panel{border:1px solid rgba(34,211,238,.45);border-radius:14px;padding:16px;margin-bottom:18px;background:linear-gradient(160deg,rgba(8,47,73,.75),rgba(2,12,27,.9))}
 .panel h2{margin:0 0 10px;font-size:18px;letter-spacing:.2em;color:#7df9ff}
 #trend{width:100%;height:300px;display:block}
@@ -133,8 +133,7 @@ function drawMap(nodes){
   const util=Math.max(0,Math.min(10,n.channel_utilization||0));
   const dur=(2.8-util*0.21).toFixed(2);
   const glowMin=Math.round(4+util*1.2),glowMax=Math.round(12+util*4);
-  const scale=(1.12+util*0.035).toFixed(2);
-  const html=`<div class="node-dot" style="width:16px;height:16px;background:${COLORS[n.name]};--c:${COLORS[n.name]};--dur:${dur}s;--glow-min:${glowMin}px;--glow-max:${glowMax}px;--scale:${scale}"></div>`;
+  const html=`<div class="node-dot" style="width:16px;height:16px;background:${COLORS[n.name]};--c:${COLORS[n.name]};--dur:${dur}s;--glow-min:${glowMin}px;--glow-max:${glowMax}px"></div>`;
   const icon=L.divIcon({html,className:"",iconSize:[16,16],iconAnchor:[8,8]});
   if(markers[n.name]){markers[n.name].setLatLng([n.lat,n.lon]);markers[n.name].setIcon(icon);}
   else{markers[n.name]=L.marker([n.lat,n.lon],{icon}).addTo(map)
