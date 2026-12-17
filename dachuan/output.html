@@ -62,7 +62,7 @@ async function refresh(){
     (d.rooms||[]).forEach(r=>{
       const info=document.getElementById("room"+r.room);
       const sub=document.getElementById("room"+r.room+"sub");
-      if(r.record){info.textContent=r.record+(r.name?"・"+r.name:"");sub.textContent="看診醫師："+(r.doctor||"");}
+      if(r.record){info.textContent=(r.species==="貓"?"🐱 ":"🐶 ")+r.record+(r.name?"・"+r.name:"");sub.textContent="看診醫師："+(r.doctor||"");}
       else{info.textContent="目前空診";sub.textContent="";}
     });
     if(d.closed){label="休診中";open=false;}
