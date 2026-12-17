@@ -137,7 +137,7 @@ function drawMap(nodes){
   const icon=L.divIcon({html,className:"",iconSize:[16,16],iconAnchor:[8,8]});
   if(markers[n.name]){markers[n.name].setLatLng([n.lat,n.lon]);markers[n.name].setIcon(icon);}
   else{markers[n.name]=L.marker([n.lat,n.lon],{icon}).addTo(map)
-    .bindTooltip(`${n.name} ${n.battery}%`,{permanent:true,direction:"left",offset:[-12,0],className:"node-label"});}
+    .bindTooltip(`${n.name} ${n.battery}%`,{permanent:true,direction:n.name==="中埔A3"?"right":"left",offset:n.name==="中埔A3"?[12,0]:[-12,0],className:"node-label"});}
   markers[n.name].setTooltipContent(`${n.name} ${n.battery}%`);
  }
  if(pts.length&&!drawMap.done){map.fitBounds(pts,{padding:[40,40]});drawMap.done=true;
