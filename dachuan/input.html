@@ -28,7 +28,7 @@ input[type=text],select{width:100%;box-sizing:border-box;padding:12px;font-size:
 <label>動物名（可空白）</label><input type="text" id="name" autocomplete="off">
 <label>犬 / 貓</label><div class="species"><button id="dog" class="on">🐶 犬</button><button id="cat">🐱 貓</button></div>
 <label>看診獸醫師</label>
-<select id="doctor"><option>李宗平</option><option>蔡筱蓓</option></select>
+<select id="doctor"><option>李宗平</option><option>蔡筱蓓</option><option>黃俊嘉</option></select>
 <label>診間</label>
 <select id="room"><option value="">未指定</option><option value="1">診間(1)</option><option value="2">診間(2)</option></select>
 <button class="big" id="add">掛號</button>
@@ -64,6 +64,7 @@ function render(){
      <select data-doc="${it.id}">
        <option ${it.doctor==="李宗平"?"selected":""}>李宗平</option>
        <option ${it.doctor==="蔡筱蓓"?"selected":""}>蔡筱蓓</option>
+       <option ${it.doctor==="黃俊嘉"?"selected":""}>黃俊嘉</option>
      </select>
      <select data-room="${it.id}">
        <option value="" ${!it.room?"selected":""}>未指定</option>
