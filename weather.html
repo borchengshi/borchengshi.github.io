@@ -192,7 +192,13 @@ async function load(){
   $('cond').textContent=c.icon+' '+c.text;
   const sr=f.daily.sunrise[0].slice(11,16),ss=f.daily.sunset[0].slice(11,16);
   $('meta').innerHTML=`體感 ${r0(cur.apparent_temperature)}°　濕度 ${cur.relative_humidity_2m}%　風速 ${r0(cur.wind_speed_10m)} km/h<br>日出 ${sr}　日落 ${ss}`;
-  buildSky(isDay,cur.weather_code,f.daily.sunrise[0],f.daily.sunset[0]);
+  const pv=new URLSearchParams(location.search).get('preview');
+  const PV={storm:[95,false],rain:[63,true],'clear-day':[0,true],cloudy:[3,true],night:[0,false],dusk:[2,true]};
+  if(pv&&PV[pv]){const[pc,pd]=PV[pv];
+   const fakeDusk=pv==='dusk'?new Date().toTimeString().slice(0,5):null;
+   buildSky(pd,pc,pv==='dusk'?new Date().toISOString():f.daily.sunrise[0],f.daily.sunset[0]);
+   $('cond').textContent=cond(pc,pd).icon+' '+cond(pc,pd).text+'（預覽）';
+  }else buildSky(isDay,cur.weather_code,f.daily.sunrise[0],f.daily.sunset[0]);
   const nowH=new Date();nowH.setMinutes(0,0,0);
   let idx=f.hourly.time.findIndex(t=>new Date(t)>=nowH);if(idx<0)idx=0;
   let uvNow=f.hourly.uv_index[idx]??0;
