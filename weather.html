@@ -25,7 +25,8 @@ html,body{height:100%;overflow:hidden;font-family:"PingFang TC","Microsoft Jheng
  box-shadow:0 0 6vmin 1.5vmin rgba(220,228,255,.45);display:none}
 .star{position:absolute;background:#fff;border-radius:50%;animation:tw 3s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
-.cloud{position:absolute;border-radius:50%;filter:blur(2.2vmin);animation:drift linear infinite}
+.cloud{position:absolute;animation:drift linear infinite;will-change:transform}
+.cloud i{position:absolute;border-radius:50%}
 @keyframes drift{from{transform:translateX(-35vw)}to{transform:translateX(115vw)}}
 #rain{position:absolute;inset:0;display:none}
 .drop{position:absolute;top:-12vh;width:.22vmin;height:9vh;border-radius:1vmin;
@@ -132,11 +133,28 @@ function buildSky(isDay,code,sunrise,sunset){
    const sz=(Math.random()*0.35+0.15).toFixed(2);
    s.style.cssText=`left:${Math.random()*100}vw;top:${Math.random()*70}vh;width:${sz}vmin;height:${sz}vmin;animation-delay:${(Math.random()*3).toFixed(1)}s`;
    document.body.appendChild(s)}}
- const cloudN=RAIN.has(code)?9:CLOUD.has(code)?7:code===2?4:2;
- const cloudCol=isDay?'rgba(255,255,255,.55)':'rgba(180,195,230,.28)';
+ const cloudN=RAIN.has(code)?8:CLOUD.has(code)?7:code===2?5:3;
+ const duskSky=(kind==='dusk');
+ const tint=isDay?[255,255,255]:duskSky?[255,205,190]:[175,192,232];
+ const dark=isDay?[205,220,238]:duskSky?[150,115,140]:[105,120,165];
  for(let i=0;i<cloudN;i++){const c=document.createElement('div');c.className='cloud';
-  const w=26+Math.random()*30,h=w*0.32;
-  c.style.cssText=`top:${Math.random()*42}vh;width:${w}vw;height:${h}vw;background:${cloudCol};animation-duration:${70+Math.random()*80}s;animation-delay:-${Math.random()*120}s`;
+  const depth=Math.random();               // 0 遠 1 近，近的雲大而快、遠的小而慢
+  const w=30+depth*38,h=w*0.30;
+  const baseA=(RAIN.has(code)?0.34:CLOUD.has(code)?0.30:0.20)+depth*0.22;
+  c.style.cssText=`top:${-4+Math.random()*40}vh;left:0;width:${w}vw;height:${h}vw;animation-duration:${150-depth*75+Math.random()*40}s;animation-delay:-${Math.random()*180}s;opacity:${(0.55+depth*0.45).toFixed(2)}`;
+  const puffs=9+Math.floor(Math.random()*6);
+  for(let p=0;p<puffs;p++){const s=document.createElement('i');
+   const px=Math.random()*78,py=18+Math.random()*46-Math.sin(px/78*Math.PI)*22;
+   const pw=18+Math.random()*30,ph=pw*(0.55+Math.random()*0.35);
+   const shade=Math.random();
+   const col=tint.map((v,k)=>Math.round(v+(dark[k]-v)*shade*0.75));
+   const a=(baseA*(0.55+Math.random()*0.65)).toFixed(2);
+   s.style.cssText=`left:${px}%;top:${py}%;width:${pw}%;height:${ph*3.2}%;background:radial-gradient(ellipse at 50% 42%,rgba(${col[0]},${col[1]},${col[2]},${a}) 0%,rgba(${col[0]},${col[1]},${col[2]},${(a*0.55).toFixed(2)}) 45%,rgba(${col[0]},${col[1]},${col[2]},0) 72%)`;
+   c.appendChild(s)}
+  // 雲底陰影，讓雲有厚度
+  const sh=document.createElement('i');
+  sh.style.cssText=`left:6%;top:52%;width:88%;height:78%;background:radial-gradient(ellipse at 50% 50%,rgba(${dark[0]},${dark[1]},${dark[2]},${(baseA*0.5).toFixed(2)}) 0%,rgba(${dark[0]},${dark[1]},${dark[2]},0) 70%)`;
+  c.insertBefore(sh,c.firstChild);
   document.body.appendChild(c)}
  const rain=$('rain');
  if(RAIN.has(code)){rain.style.display='block';
