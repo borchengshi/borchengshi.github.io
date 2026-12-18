@@ -14,7 +14,7 @@ html,body{height:100%;overflow:hidden;font-family:"PingFang TC","Microsoft Jheng
 #bg.day-rain{background:linear-gradient(180deg,#3d4c5c 0%,#5a6d80 55%,#7d8fa0 100%)}
 #bg.dusk{background:linear-gradient(180deg,#2c3a63 0%,#7a5a7e 55%,#e08a5a 100%)}
 #bg.night-clear{background:linear-gradient(180deg,#0b1026 0%,#1b2450 55%,#2c3866 100%)}
-#bg.night-cloud{background:linear-gradient(180deg,#0d1226 0%,#1c2547 55%,#2a3560 100%)}
+#bg.night-cloud{background:linear-gradient(180deg,#070b1a 0%,#121a38 55%,#1d2749 100%)}
 #bg.night-rain{background:linear-gradient(180deg,#101623 0%,#232f42 55%,#33445c 100%)}
 #sun{position:absolute;top:6vh;right:10vw;width:16vmin;height:16vmin;border-radius:50%;
  background:radial-gradient(circle,#fff8d6 0%,#ffe98a 45%,rgba(255,220,100,0) 72%);
@@ -33,7 +33,7 @@ html,body{height:100%;overflow:hidden;font-family:"PingFang TC","Microsoft Jheng
  background:linear-gradient(180deg,rgba(200,225,255,0),rgba(200,225,255,.75));
  animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(125vh)}}
-main{position:relative;z-index:2;display:flex;height:100%;padding:3vh 4vw;gap:3.5vw}
+main{position:relative;z-index:2;display:flex;height:100%;padding:2.2vh 3.5vw 4.5vh;gap:3.5vw;transform:scale(.94);transform-origin:center}
 .left{flex:1.05;display:flex;flex-direction:column;justify-content:center}
 .loc{font-size:4.6vmin;font-weight:600;text-shadow:0 2px 14px rgba(0,0,0,.35)}
 .loc small{font-size:2.6vmin;opacity:.85;font-weight:400}
@@ -144,7 +144,7 @@ function buildSky(isDay,code,sunrise,sunset){
  for(let i=0;i<cloudN;i++){const c=document.createElement('div');c.className='cloud';
   const depth=Math.random();               // 0 遠 1 近，近的雲大而快、遠的小而慢
   const w=30+depth*38,h=w*0.30;
-  const baseA=(RAIN.has(code)?0.26:CLOUD.has(code)?0.20:0.15)+depth*0.14;
+  const baseA=(RAIN.has(code)?0.20:CLOUD.has(code)?0.14:0.11)+depth*0.10;
   c.style.cssText=`top:${-4+Math.random()*40}vh;left:0;width:${w}vw;height:${h}vw;animation-duration:${150-depth*75+Math.random()*40}s;animation-delay:-${Math.random()*180}s;opacity:${(0.55+depth*0.45).toFixed(2)}`;
   const puffs=9+Math.floor(Math.random()*6);
   for(let p=0;p<puffs;p++){const s=document.createElement('i');
