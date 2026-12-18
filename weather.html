@@ -14,7 +14,7 @@ html,body{height:100%;overflow:hidden;font-family:"PingFang TC","Microsoft Jheng
 #bg.day-rain{background:linear-gradient(180deg,#3d4c5c 0%,#5a6d80 55%,#7d8fa0 100%)}
 #bg.dusk{background:linear-gradient(180deg,#2c3a63 0%,#7a5a7e 55%,#e08a5a 100%)}
 #bg.night-clear{background:linear-gradient(180deg,#0b1026 0%,#1b2450 55%,#2c3866 100%)}
-#bg.night-cloud{background:linear-gradient(180deg,#141a33 0%,#2a3358 55%,#3d4a75 100%)}
+#bg.night-cloud{background:linear-gradient(180deg,#0d1226 0%,#1c2547 55%,#2a3560 100%)}
 #bg.night-rain{background:linear-gradient(180deg,#101623 0%,#232f42 55%,#33445c 100%)}
 #sun{position:absolute;top:6vh;right:10vw;width:16vmin;height:16vmin;border-radius:50%;
  background:radial-gradient(circle,#fff8d6 0%,#ffe98a 45%,rgba(255,220,100,0) 72%);
@@ -33,18 +33,18 @@ html,body{height:100%;overflow:hidden;font-family:"PingFang TC","Microsoft Jheng
  background:linear-gradient(180deg,rgba(200,225,255,0),rgba(200,225,255,.75));
  animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(125vh)}}
-main{position:relative;z-index:2;display:flex;height:100%;padding:4.5vh 4.5vw;gap:4vw}
+main{position:relative;z-index:2;display:flex;height:100%;padding:3vh 4vw;gap:3.5vw}
 .left{flex:1.05;display:flex;flex-direction:column;justify-content:center}
 .loc{font-size:4.6vmin;font-weight:600;text-shadow:0 2px 14px rgba(0,0,0,.35)}
 .loc small{font-size:2.6vmin;opacity:.85;font-weight:400}
-.temp{font-size:24vmin;font-weight:200;line-height:1.02;text-shadow:0 4px 24px rgba(0,0,0,.3)}
+.temp{font-size:20vmin;font-weight:200;line-height:1.02;text-shadow:0 4px 24px rgba(0,0,0,.3)}
 .hilo{font-size:4.4vmin;font-weight:500}
 .hilo .lab{font-size:2.4vmin;opacity:.85;vertical-align:super}
 .cond{font-size:4.2vmin;margin-top:1.2vh}
 .meta{font-size:2.7vmin;opacity:.92;margin-top:2.2vh;line-height:1.55}
-.right{flex:1.25;display:flex;flex-direction:column;justify-content:center;gap:2.6vh}
+.right{flex:1.25;display:flex;flex-direction:column;justify-content:center;gap:2vh}
 .card{background:rgba(20,28,58,.42);border:1px solid rgba(255,255,255,.14);
- border-radius:2.6vmin;padding:2.6vh 2.4vw;backdrop-filter:blur(10px)}
+ border-radius:2.6vmin;padding:2vh 2.2vw;backdrop-filter:blur(10px)}
 .card h2{font-size:3vmin;font-weight:600;margin-bottom:1.6vh}
 .hours{display:flex;justify-content:space-between;text-align:center}
 .hour{flex:1}
@@ -52,7 +52,7 @@ main{position:relative;z-index:2;display:flex;height:100%;padding:4.5vh 4.5vw;ga
 .hour .i{font-size:4.6vmin;margin:1vh 0}
 .hour .v{font-size:3vmin;font-weight:600}
 .hour .p{font-size:2.2vmin;color:#8fd3ff;min-height:2.6vmin}
-.day{display:flex;align-items:center;gap:1.6vw;padding:1.15vh 0;border-top:1px solid rgba(255,255,255,.14)}
+.day{display:flex;align-items:center;gap:1.6vw;padding:.85vh 0;border-top:1px solid rgba(255,255,255,.14)}
 .day:first-of-type{border-top:none}
 .day .n{width:9vw;font-size:3vmin}
 .day .i{width:6vw;text-align:center;font-size:4vmin}
@@ -65,7 +65,7 @@ main{position:relative;z-index:2;display:flex;height:100%;padding:4.5vh 4.5vw;ga
  transform:translate(-50%,-50%);box-shadow:0 0 0 .35vmin rgba(255,255,255,.35)}
 .duo{display:flex;gap:2.6vh}
 .duo .card{flex:1}
-.big{font-size:6.4vmin;font-weight:600;line-height:1.1}
+.big{font-size:5.2vmin;font-weight:600;line-height:1.1}
 .big small{font-size:2.6vmin;font-weight:400;opacity:.85}
 .level{font-size:3vmin;margin-top:.6vh}
 .sub{font-size:2.4vmin;opacity:.88;margin-top:.6vh}
@@ -144,7 +144,7 @@ function buildSky(isDay,code,sunrise,sunset){
  for(let i=0;i<cloudN;i++){const c=document.createElement('div');c.className='cloud';
   const depth=Math.random();               // 0 遠 1 近，近的雲大而快、遠的小而慢
   const w=30+depth*38,h=w*0.30;
-  const baseA=(RAIN.has(code)?0.34:CLOUD.has(code)?0.30:0.20)+depth*0.22;
+  const baseA=(RAIN.has(code)?0.26:CLOUD.has(code)?0.20:0.15)+depth*0.14;
   c.style.cssText=`top:${-4+Math.random()*40}vh;left:0;width:${w}vw;height:${h}vw;animation-duration:${150-depth*75+Math.random()*40}s;animation-delay:-${Math.random()*180}s;opacity:${(0.55+depth*0.45).toFixed(2)}`;
   const puffs=9+Math.floor(Math.random()*6);
   for(let p=0;p<puffs;p++){const s=document.createElement('i');
