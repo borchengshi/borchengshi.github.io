@@ -33,42 +33,42 @@ html,body{height:100%;overflow:hidden;font-family:"PingFang TC","Microsoft Jheng
  background:linear-gradient(180deg,rgba(200,225,255,0),rgba(200,225,255,.75));
  animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(125vh)}}
-main{position:relative;z-index:2;display:flex;height:100%;padding:2.2vh 3.5vw 4.5vh;gap:3.5vw;transform:scale(.92);transform-origin:center}
+main{position:relative;z-index:2;display:flex;height:100%;padding:2.2vh 3.5vw 4.5vh;gap:3.5vw;transform:scale(.97);transform-origin:center}
 .left{flex:1.05;display:flex;flex-direction:column;justify-content:center}
-.loc{font-size:4.6vmin;font-weight:600;text-shadow:0 2px 14px rgba(0,0,0,.35)}
-.loc small{font-size:2.6vmin;opacity:.85;font-weight:400}
-.temp{font-size:20vmin;font-weight:200;line-height:1.02;text-shadow:0 4px 24px rgba(0,0,0,.3)}
-.hilo{font-size:4.4vmin;font-weight:500}
+.loc{font-size:5.6vmin;font-weight:600;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.loc small{font-size:3.2vmin;opacity:.85;font-weight:400}
+.temp{font-size:23vmin;font-weight:200;line-height:1.02;text-shadow:0 4px 24px rgba(0,0,0,.3)}
+.hilo{font-size:5.4vmin;font-weight:500}
 .hilo .lab{font-size:2.4vmin;opacity:.85;vertical-align:super}
-.cond{font-size:4.2vmin;margin-top:1.2vh}
-.meta{font-size:2.7vmin;opacity:.92;margin-top:2.2vh;line-height:1.55}
+.cond{font-size:5.2vmin;margin-top:1.2vh}
+.meta{font-size:3.4vmin;opacity:.92;margin-top:2.2vh;line-height:1.55}
 .right{flex:1.25;display:flex;flex-direction:column;justify-content:center;gap:2vh}
 .card{background:rgba(20,28,58,.42);border:1px solid rgba(255,255,255,.14);
  border-radius:2.6vmin;padding:2vh 2.2vw;backdrop-filter:blur(10px)}
-.card h2{font-size:3vmin;font-weight:600;margin-bottom:1.6vh}
+.card h2{font-size:3.6vmin;font-weight:600;margin-bottom:1.6vh}
 .hours{display:flex;justify-content:space-between;text-align:center}
 .hour{flex:1}
-.hour .t{font-size:2.5vmin;opacity:.92}
-.hour .i{font-size:4.6vmin;margin:1vh 0}
-.hour .v{font-size:3vmin;font-weight:600}
-.hour .p{font-size:2.2vmin;color:#8fd3ff;min-height:2.6vmin}
+.hour .t{font-size:3.1vmin;opacity:.92}
+.hour .i{font-size:5.6vmin;margin:1vh 0}
+.hour .v{font-size:3.8vmin;font-weight:600}
+.hour .p{font-size:2.8vmin;color:#8fd3ff;min-height:2.6vmin}
 .day{display:flex;align-items:center;gap:1.6vw;padding:.85vh 0;border-top:1px solid rgba(255,255,255,.14)}
 .day:first-of-type{border-top:none}
-.day .n{width:9vw;font-size:3vmin}
-.day .i{width:6vw;text-align:center;font-size:4vmin}
-.day .p{width:6.5vw;text-align:center;font-size:2.4vmin;color:#8fd3ff}
-.day .lo{width:5vw;text-align:right;font-size:3vmin;opacity:.85}
-.day .hi{width:5vw;font-size:3vmin;font-weight:600}
+.day .n{width:9vw;font-size:3.7vmin}
+.day .i{width:6vw;text-align:center;font-size:4.8vmin}
+.day .p{width:6.5vw;text-align:center;font-size:3vmin;color:#8fd3ff}
+.day .lo{width:5vw;text-align:right;font-size:3.7vmin;opacity:.85}
+.day .hi{width:5vw;font-size:3.7vmin;font-weight:600}
 .bar{flex:1;height:1.1vmin;border-radius:1vmin;background:rgba(255,255,255,.18);position:relative}
 .bar i{position:absolute;top:0;height:100%;border-radius:1vmin;background:linear-gradient(90deg,#ffd23e,#ff9a2e)}
 .bar b{position:absolute;top:50%;width:1.9vmin;height:1.9vmin;border-radius:50%;background:#fff;
  transform:translate(-50%,-50%);box-shadow:0 0 0 .35vmin rgba(255,255,255,.35)}
 .duo{display:flex;gap:2.6vh}
 .duo .card{flex:1}
-.big{font-size:5.2vmin;font-weight:600;line-height:1.1}
+.big{font-size:6.6vmin;font-weight:600;line-height:1.1}
 .big small{font-size:2.6vmin;font-weight:400;opacity:.85}
-.level{font-size:3vmin;margin-top:.6vh}
-.sub{font-size:2.4vmin;opacity:.88;margin-top:.6vh}
+.level{font-size:3.6vmin;margin-top:.6vh}
+.sub{font-size:3vmin;opacity:.88;margin-top:.6vh}
 .dot{display:inline-block;width:1.8vmin;height:1.8vmin;border-radius:50%;margin-right:.8vw;vertical-align:baseline}
 #upd{position:fixed;right:3.5vw;bottom:3vh;z-index:3;font-size:2vmin;opacity:.75}
 #err{position:fixed;left:3.5vw;bottom:3vh;z-index:3;font-size:2.2vmin;color:#ffd9d9}
@@ -203,14 +203,14 @@ async function load(){
   const nowH=new Date();nowH.setMinutes(0,0,0);
   let idx=f.hourly.time.findIndex(t=>new Date(t)>=nowH);if(idx<0)idx=0;
   let uvNow=f.hourly.uv_index[idx]??0;
-  $('hours').innerHTML=Array.from({length:8},(_,k)=>{const i=idx+k;if(i>=f.hourly.time.length)return'';
+  $('hours').innerHTML=Array.from({length:6},(_,k)=>{const i=idx+k;if(i>=f.hourly.time.length)return'';
    const t=new Date(f.hourly.time[i]),hc=cond(f.hourly.weather_code[i],f.hourly.is_day[i]===1);
    const label=k===0?'現在':t.getHours()+'時';
    const p=f.hourly.precipitation_probability[i];
    return `<div class="hour"><div class="t">${label}</div><div class="i">${hc.icon}</div><div class="v">${r0(f.hourly.temperature_2m[i])}°</div><div class="p">${p>=20?p+'%':''}</div></div>`}).join('');
   const loAll=Math.min(...f.daily.temperature_2m_min),hiAll=Math.max(...f.daily.temperature_2m_max),span=Math.max(hiAll-loAll,1);
   const wk=['週日','週一','週二','週三','週四','週五','週六'];
-  $('days').innerHTML=f.daily.time.slice(0,5).map((d,i)=>{
+  $('days').innerHTML=f.daily.time.slice(0,4).map((d,i)=>{
    const dc=cond(f.daily.weather_code[i],true),lo=f.daily.temperature_2m_min[i],hi=f.daily.temperature_2m_max[i];
    const left=((lo-loAll)/span*100).toFixed(1),width=((hi-lo)/span*100).toFixed(1);
    const dot=(i===0)?`<b style="left:${Math.min(100,Math.max(0,(cur.temperature_2m-loAll)/span*100)).toFixed(1)}%"></b>`:'';
