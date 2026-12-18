@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="1800">
+<title>臺南市新營區 即時天氣</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#fff}
+#bg{position:fixed;inset:0;transition:background 2s}
+#bg.day-clear{background:linear-gradient(180deg,#2f7fd0 0%,#6db3e8 55%,#a8d4f2 100%)}
+#bg.day-cloud{background:linear-gradient(180deg,#5b7d9e 0%,#8aa5bd 55%,#b9c9d6 100%)}
+#bg.day-rain{background:linear-gradient(180deg,#3d4c5c 0%,#5a6d80 55%,#7d8fa0 100%)}
+#bg.dusk{background:linear-gradient(180deg,#2c3a63 0%,#7a5a7e 55%,#e08a5a 100%)}
+#bg.night-clear{background:linear-gradient(180deg,#0b1026 0%,#1b2450 55%,#2c3866 100%)}
+#bg.night-cloud{background:linear-gradient(180deg,#141a33 0%,#2a3358 55%,#3d4a75 100%)}
+#bg.night-rain{background:linear-gradient(180deg,#101623 0%,#232f42 55%,#33445c 100%)}
+#sun{position:absolute;top:6vh;right:10vw;width:16vmin;height:16vmin;border-radius:50%;
+ background:radial-gradient(circle,#fff8d6 0%,#ffe98a 45%,rgba(255,220,100,0) 72%);
+ animation:pulse 6s ease-in-out infinite;display:none}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.08);opacity:1}}
+#moon{position:absolute;top:7vh;right:11vw;width:9vmin;height:9vmin;border-radius:50%;
+ background:radial-gradient(circle at 35% 35%,#fdfdf5,#d9dce8 70%);
+ box-shadow:0 0 6vmin 1.5vmin rgba(220,228,255,.45);display:none}
+.star{position:absolute;background:#fff;border-radius:50%;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+.cloud{position:absolute;border-radius:50%;filter:blur(2.2vmin);animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-35vw)}to{transform:translateX(115vw)}}
+#rain{position:absolute;inset:0;display:none}
+.drop{position:absolute;top:-12vh;width:.22vmin;height:9vh;border-radius:1vmin;
+ background:linear-gradient(180deg,rgba(200,225,255,0),rgba(200,225,255,.75));
+ animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(125vh)}}
+main{position:relative;z-index:2;display:flex;height:100%;padding:4.5vh 4.5vw;gap:4vw}
+.left{flex:1.05;display:flex;flex-direction:column;justify-content:center}
+.loc{font-size:4.6vmin;font-weight:600;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.loc small{font-size:2.6vmin;opacity:.85;font-weight:400}
+.temp{font-size:24vmin;font-weight:200;line-height:1.02;text-shadow:0 4px 24px rgba(0,0,0,.3)}
+.hilo{font-size:4.4vmin;font-weight:500}
+.hilo .lab{font-size:2.4vmin;opacity:.85;vertical-align:super}
+.cond{font-size:4.2vmin;margin-top:1.2vh}
+.meta{font-size:2.7vmin;opacity:.92;margin-top:2.2vh;line-height:1.55}
+.right{flex:1.25;display:flex;flex-direction:column;justify-content:center;gap:2.6vh}
+.card{background:rgba(20,28,58,.42);border:1px solid rgba(255,255,255,.14);
+ border-radius:2.6vmin;padding:2.6vh 2.4vw;backdrop-filter:blur(10px)}
+.card h2{font-size:3vmin;font-weight:600;margin-bottom:1.6vh}
+.hours{display:flex;justify-content:space-between;text-align:center}
+.hour{flex:1}
+.hour .t{font-size:2.5vmin;opacity:.92}
+.hour .i{font-size:4.6vmin;margin:1vh 0}
+.hour .v{font-size:3vmin;font-weight:600}
+.hour .p{font-size:2.2vmin;color:#8fd3ff;min-height:2.6vmin}
+.day{display:flex;align-items:center;gap:1.6vw;padding:1.15vh 0;border-top:1px solid rgba(255,255,255,.14)}
+.day:first-of-type{border-top:none}
+.day .n{width:9vw;font-size:3vmin}
+.day .i{width:6vw;text-align:center;font-size:4vmin}
+.day .p{width:6.5vw;text-align:center;font-size:2.4vmin;color:#8fd3ff}
+.day .lo{width:5vw;text-align:right;font-size:3vmin;opacity:.85}
+.day .hi{width:5vw;font-size:3vmin;font-weight:600}
+.bar{flex:1;height:1.1vmin;border-radius:1vmin;background:rgba(255,255,255,.18);position:relative}
+.bar i{position:absolute;top:0;height:100%;border-radius:1vmin;background:linear-gradient(90deg,#ffd23e,#ff9a2e)}
+.bar b{position:absolute;top:50%;width:1.9vmin;height:1.9vmin;border-radius:50%;background:#fff;
+ transform:translate(-50%,-50%);box-shadow:0 0 0 .35vmin rgba(255,255,255,.35)}
+.duo{display:flex;gap:2.6vh}
+.duo .card{flex:1}
+.big{font-size:6.4vmin;font-weight:600;line-height:1.1}
+.big small{font-size:2.6vmin;font-weight:400;opacity:.85}
+.level{font-size:3vmin;margin-top:.6vh}
+.sub{font-size:2.4vmin;opacity:.88;margin-top:.6vh}
+.dot{display:inline-block;width:1.8vmin;height:1.8vmin;border-radius:50%;margin-right:.8vw;vertical-align:baseline}
+#upd{position:fixed;right:2vw;bottom:1.6vh;z-index:3;font-size:2vmin;opacity:.75}
+#err{position:fixed;left:2vw;bottom:1.6vh;z-index:3;font-size:2.2vmin;color:#ffd9d9}
+</style>
+</head>
+<body>
+<div id="bg" class="night-cloud"></div>
+<div id="sun"></div><div id="moon"></div><div id="rain"></div>
+<main>
+ <section class="left">
+  <div class="loc">臺南市新營區<br><small id="clock">--</small></div>
+  <div class="temp" id="temp">--°</div>
+  <div class="hilo"><span class="lab">最高</span> <span id="hi">--°</span>&nbsp;&nbsp;<span class="lab">最低</span> <span id="lo">--°</span></div>
+  <div class="cond" id="cond">載入中…</div>
+  <div class="meta" id="meta"></div>
+ </section>
+ <section class="right">
+  <div class="card"><h2>逐時預報</h2><div class="hours" id="hours"></div></div>
+  <div class="card"><h2>未來天氣</h2><div id="days"></div></div>
+  <div class="duo">
+   <div class="card"><h2>☀️ 紫外線指數</h2><div class="big" id="uv">--</div>
+    <div class="level" id="uvLevel"></div><div class="sub" id="uvSub"></div></div>
+   <div class="card"><h2>🌫️ 空氣品質 AQI</h2><div class="big" id="aqi">--</div>
+    <div class="level" id="aqiLevel"></div><div class="sub" id="aqiSub"></div></div>
+  </div>
+ </section>
+</main>
+<div id="err"></div><div id="upd"></div>
+<script>
+const LAT=23.31,LON=120.31;
+const WMO={0:['晴朗','☀️','🌙'],1:['大致晴朗','🌤️','🌙'],2:['局部多雲','⛅','☁️'],3:['多雲','☁️','☁️'],
+45:['有霧','🌫️','🌫️'],48:['霧淞','🌫️','🌫️'],51:['毛毛雨','🌦️','🌧️'],53:['毛毛雨','🌦️','🌧️'],
+55:['毛毛雨','🌧️','🌧️'],56:['凍毛毛雨','🌧️','🌧️'],57:['凍毛毛雨','🌧️','🌧️'],
+61:['小雨','🌦️','🌧️'],63:['下雨','🌧️','🌧️'],65:['大雨','🌧️','🌧️'],66:['凍雨','🌧️','🌧️'],
+67:['凍雨','🌧️','🌧️'],71:['小雪','🌨️','🌨️'],73:['下雪','🌨️','🌨️'],75:['大雪','🌨️','🌨️'],
+77:['雪粒','🌨️','🌨️'],80:['陣雨','🌦️','🌧️'],81:['陣雨','🌧️','🌧️'],82:['暴雨','⛈️','⛈️'],
+85:['陣雪','🌨️','🌨️'],86:['陣雪','🌨️','🌨️'],95:['雷雨','⛈️','⛈️'],96:['雷雨夾雹','⛈️','⛈️'],99:['雷雨夾雹','⛈️','⛈️']};
+const RAIN=new Set([51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99]);
+const CLOUD=new Set([2,3,45,48]);
+const $=id=>document.getElementById(id);
+const r0=v=>Math.round(v);
+function cond(code,isDay){const w=WMO[code]||['—','🌡️','🌡️'];return{text:w[0],icon:isDay?w[1]:w[2]}}
+function uvInfo(u){if(u<3)return['低量級','#3ecf6e','不需防護'];if(u<6)return['中量級','#ffd23e','建議防曬'];
+ if(u<8)return['高量級','#ff9a2e','加強防曬'];if(u<11)return['過量級','#ff5a4e','避免曝曬'];return['危險級','#b06ee8','避免外出曝曬']}
+function aqiInfo(a){if(a<=50)return['良好','#00e400'];if(a<=100)return['普通','#ffff00'];
+ if(a<=150)return['對敏感族群不健康','#ff7e00'];if(a<=200)return['對所有族群不健康','#ff0000'];
+ if(a<=300)return['非常不健康','#8f3f97'];return['危害','#7e0023']}
+function buildSky(isDay,code,sunrise,sunset){
+ const now=new Date();let kind;
+ const mins=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};
+ const nm=now.getHours()*60+now.getMinutes();
+ const dawn=Math.abs(nm-mins(sunrise))<=50,dusk=Math.abs(nm-mins(sunset))<=50;
+ if(dawn||dusk)kind='dusk';
+ else if(isDay)kind=RAIN.has(code)?'day-rain':CLOUD.has(code)?'day-cloud':'day-clear';
+ else kind=RAIN.has(code)?'night-rain':CLOUD.has(code)?'night-cloud':'night-clear';
+ $('bg').className=kind;
+ $('sun').style.display=(isDay&&!RAIN.has(code)&&code!==3)?'block':'none';
+ $('moon').style.display=(!isDay&&!RAIN.has(code)&&code!==3)?'block':'none';
+ document.querySelectorAll('.star,.cloud,.drop').forEach(e=>e.remove());
+ if(!isDay&&!RAIN.has(code)&&code!==3){
+  for(let i=0;i<90;i++){const s=document.createElement('div');s.className='star';
+   const sz=(Math.random()*0.35+0.15).toFixed(2);
+   s.style.cssText=`left:${Math.random()*100}vw;top:${Math.random()*70}vh;width:${sz}vmin;height:${sz}vmin;animation-delay:${(Math.random()*3).toFixed(1)}s`;
+   document.body.appendChild(s)}}
+ const cloudN=RAIN.has(code)?9:CLOUD.has(code)?7:code===2?4:2;
+ const cloudCol=isDay?'rgba(255,255,255,.55)':'rgba(180,195,230,.28)';
+ for(let i=0;i<cloudN;i++){const c=document.createElement('div');c.className='cloud';
+  const w=26+Math.random()*30,h=w*0.32;
+  c.style.cssText=`top:${Math.random()*42}vh;width:${w}vw;height:${h}vw;background:${cloudCol};animation-duration:${70+Math.random()*80}s;animation-delay:-${Math.random()*120}s`;
+  document.body.appendChild(c)}
+ const rain=$('rain');
+ if(RAIN.has(code)){rain.style.display='block';
+  const n=code>=65||code>=82?130:80;
+  for(let i=0;i<n;i++){const d=document.createElement('div');d.className='drop';
+   d.style.cssText=`left:${Math.random()*100}vw;animation-duration:${(0.55+Math.random()*0.5).toFixed(2)}s;animation-delay:-${(Math.random()*1.2).toFixed(2)}s;opacity:${(0.35+Math.random()*0.6).toFixed(2)}`;
+   rain.appendChild(d)}}
+ else rain.style.display='none';
+}
+async function load(){
+ try{
+  const f=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&timezone=Asia%2FTaipei&forecast_days=7`)).json();
+  const cur=f.current,isDay=cur.is_day===1,c=cond(cur.weather_code,isDay);
+  $('temp').textContent=r0(cur.temperature_2m)+'°';
+  $('hi').textContent=r0(f.daily.temperature_2m_max[0])+'°';
+  $('lo').textContent=r0(f.daily.temperature_2m_min[0])+'°';
+  $('cond').textContent=c.icon+' '+c.text;
+  const sr=f.daily.sunrise[0].slice(11,16),ss=f.daily.sunset[0].slice(11,16);
+  $('meta').innerHTML=`體感 ${r0(cur.apparent_temperature)}°　濕度 ${cur.relative_humidity_2m}%　風速 ${r0(cur.wind_speed_10m)} km/h<br>日出 ${sr}　日落 ${ss}`;
+  buildSky(isDay,cur.weather_code,f.daily.sunrise[0],f.daily.sunset[0]);
+  const nowH=new Date();nowH.setMinutes(0,0,0);
+  let idx=f.hourly.time.findIndex(t=>new Date(t)>=nowH);if(idx<0)idx=0;
+  let uvNow=f.hourly.uv_index[idx]??0;
+  $('hours').innerHTML=Array.from({length:8},(_,k)=>{const i=idx+k;if(i>=f.hourly.time.length)return'';
+   const t=new Date(f.hourly.time[i]),hc=cond(f.hourly.weather_code[i],f.hourly.is_day[i]===1);
+   const label=k===0?'現在':t.getHours()+'時';
+   const p=f.hourly.precipitation_probability[i];
+   return `<div class="hour"><div class="t">${label}</div><div class="i">${hc.icon}</div><div class="v">${r0(f.hourly.temperature_2m[i])}°</div><div class="p">${p>=20?p+'%':''}</div></div>`}).join('');
+  const loAll=Math.min(...f.daily.temperature_2m_min),hiAll=Math.max(...f.daily.temperature_2m_max),span=Math.max(hiAll-loAll,1);
+  const wk=['週日','週一','週二','週三','週四','週五','週六'];
+  $('days').innerHTML=f.daily.time.slice(0,5).map((d,i)=>{
+   const dc=cond(f.daily.weather_code[i],true),lo=f.daily.temperature_2m_min[i],hi=f.daily.temperature_2m_max[i];
+   const left=((lo-loAll)/span*100).toFixed(1),width=((hi-lo)/span*100).toFixed(1);
+   const dot=(i===0)?`<b style="left:${Math.min(100,Math.max(0,(cur.temperature_2m-loAll)/span*100)).toFixed(1)}%"></b>`:'';
+   const p=f.daily.precipitation_probability_max[i];
+   return `<div class="day"><div class="n">${i===0?'今天':wk[new Date(d).getDay()]}</div><div class="i">${dc.icon}</div><div class="p">${p>=20?p+'%':''}</div><div class="lo">${r0(lo)}°</div><div class="bar"><i style="left:${left}%;width:${width}%"></i>${dot}</div><div class="hi">${r0(hi)}°</div></div>`}).join('');
+  const [uvLab,uvCol,uvTip]=uvInfo(uvNow);
+  $('uv').innerHTML=`<span class="dot" style="background:${uvCol}"></span>${uvNow.toFixed(1)}`;
+  $('uvLevel').textContent=uvLab;
+  $('uvSub').textContent=`${uvTip}　今日最高 ${f.daily.uv_index_max[0].toFixed(1)}`;
+  $('err').textContent='';
+  $('upd').textContent='更新 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+'　資料 Open-Meteo';
+ }catch(e){$('err').textContent='天氣資料載入失敗，稍後自動重試'}
+ try{
+  const a=await(await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LAT}&longitude=${LON}&current=us_aqi,pm2_5,pm10&timezone=Asia%2FTaipei`)).json();
+  const v=a.current.us_aqi,[lab,col]=aqiInfo(v);
+  $('aqi').innerHTML=`<span class="dot" style="background:${col}"></span>${r0(v)}`;
+  $('aqiLevel').textContent=lab;
+  $('aqiSub').textContent=`PM2.5 ${r0(a.current.pm2_5)}　PM10 ${r0(a.current.pm10)} μg/m³`;
+ }catch(e){$('aqiLevel').textContent='空汙資料載入失敗'}
+}
+function clock(){const d=new Date();
+ $('clock').textContent=d.toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'})+'　'+
+ d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}
+clock();setInterval(clock,20000);
+load();setInterval(load,10*60*1000);
+</script>
+</body>
+</html>
