@@ -72,11 +72,15 @@ main{position:relative;z-index:2;display:flex;height:100%;padding:4.5vh 4.5vw;ga
 .dot{display:inline-block;width:1.8vmin;height:1.8vmin;border-radius:50%;margin-right:.8vw;vertical-align:baseline}
 #upd{position:fixed;right:2vw;bottom:1.6vh;z-index:3;font-size:2vmin;opacity:.75}
 #err{position:fixed;left:2vw;bottom:1.6vh;z-index:3;font-size:2.2vmin;color:#ffd9d9}
+#flash{position:fixed;inset:0;background:#eaf2ff;opacity:0;pointer-events:none;z-index:1}
+#bolt{position:fixed;top:0;width:14vmin;height:52vh;z-index:1;opacity:0;pointer-events:none;
+ filter:drop-shadow(0 0 2.2vmin rgba(190,215,255,.95))}
 </style>
 </head>
 <body>
 <div id="bg" class="night-cloud"></div>
-<div id="sun"></div><div id="moon"></div><div id="rain"></div>
+<div id="sun"></div><div id="moon"></div><div id="rain"></div><div id="flash"></div>
+<svg id="bolt" viewBox="0 0 100 320" preserveAspectRatio="none"><polygon points="58,0 30,150 52,150 22,320 86,128 60,128 92,0" fill="#f4f9ff"/></svg>
 <main>
  <section class="left">
   <div class="loc">臺南市新營區<br><small id="clock">--</small></div>
@@ -163,6 +167,20 @@ function buildSky(isDay,code,sunrise,sunset){
    d.style.cssText=`left:${Math.random()*100}vw;animation-duration:${(0.55+Math.random()*0.5).toFixed(2)}s;animation-delay:-${(Math.random()*1.2).toFixed(2)}s;opacity:${(0.35+Math.random()*0.6).toFixed(2)}`;
    rain.appendChild(d)}}
  else rain.style.display='none';
+ stormOn=(code>=95);
+ if(stormOn&&!stormTimer)strike();
+ if(!stormOn&&stormTimer){clearTimeout(stormTimer);stormTimer=null;
+  $('flash').style.opacity=0;$('bolt').style.opacity=0}
+}
+let stormOn=false,stormTimer=null;
+function strike(){
+ if(!stormOn)return;
+ const flash=$('flash'),bolt=$('bolt');
+ bolt.style.left=(8+Math.random()*78)+'vw';
+ const seq=[[0.55,1,70],[0.08,0.15,60],[0.75,1,90],[0.15,0.3,70],[0.45,0.8,60],[0,0,0]];
+ let t=0;
+ seq.forEach(([fo,bo,hold])=>{setTimeout(()=>{flash.style.opacity=fo;bolt.style.opacity=bo},t);t+=hold});
+ stormTimer=setTimeout(strike,2600+Math.random()*6500);
 }
 async function load(){
  try{
