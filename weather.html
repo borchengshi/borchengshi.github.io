@@ -132,8 +132,9 @@ function buildSky(isDay,code,sunrise,sunset){
  $('sun').style.display=(isDay&&!RAIN.has(code)&&code!==3)?'block':'none';
  $('moon').style.display=(!isDay&&!RAIN.has(code)&&code!==3)?'block':'none';
  document.querySelectorAll('.star,.cloud,.drop').forEach(e=>e.remove());
- if(!isDay&&!RAIN.has(code)&&code!==3){
-  for(let i=0;i<90;i++){const s=document.createElement('div');s.className='star';
+ if(!isDay&&!RAIN.has(code)){
+  const starN=code===3?35:code===2?60:90;
+  for(let i=0;i<starN;i++){const s=document.createElement('div');s.className='star';
    const sz=(Math.random()*0.35+0.15).toFixed(2);
    s.style.cssText=`left:${Math.random()*100}vw;top:${Math.random()*70}vh;width:${sz}vmin;height:${sz}vmin;animation-delay:${(Math.random()*3).toFixed(1)}s`;
    document.body.appendChild(s)}}
