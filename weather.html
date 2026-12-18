@@ -71,6 +71,11 @@ main{position:relative;z-index:2;display:flex;height:100%;padding:2.2vh 3.5vw 4.
 .sub{font-size:3vmin;opacity:.88;margin-top:.6vh}
 .dot{display:inline-block;width:1.8vmin;height:1.8vmin;border-radius:50%;margin-right:.8vw;vertical-align:baseline}
 #upd{position:fixed;left:3.5vw;bottom:3vh;z-index:3;font-size:2vmin;opacity:.75}
+#alert{position:fixed;top:2.2vh;left:50%;transform:translateX(-50%);z-index:5;display:none;
+ background:rgba(160,30,20,.88);border:1px solid rgba(255,200,180,.6);border-radius:99px;
+ padding:1vh 2.2vw;font-size:3vmin;font-weight:600;box-shadow:0 4px 24px rgba(0,0,0,.4);
+ animation:alertPulse 1.6s ease-in-out infinite;white-space:nowrap}
+@keyframes alertPulse{0%,100%{opacity:1}50%{opacity:.72}}
 #err{position:fixed;left:3.5vw;bottom:3vh;z-index:3;font-size:2.2vmin;color:#ffd9d9}
 #flash{position:fixed;inset:0;background:#eaf2ff;opacity:0;pointer-events:none;z-index:1}
 #bolt{position:fixed;top:0;width:14vmin;height:52vh;z-index:1;opacity:0;pointer-events:none;
@@ -100,7 +105,7 @@ main{position:relative;z-index:2;display:flex;height:100%;padding:2.2vh 3.5vw 4.
   </div>
  </section>
 </main>
-<div id="err"></div><div id="upd"></div>
+<div id="alert"></div><div id="err"></div><div id="upd"></div>
 <script>
 const LAT=23.31,LON=120.31;
 const WMO={0:['晴朗','☀️','🌙'],1:['大致晴朗','🌤️','🌙'],2:['局部多雲','⛅','☁️'],3:['多雲','☁️','☁️'],
@@ -185,7 +190,7 @@ function strike(){
 }
 async function load(){
  try{
-  const f=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&timezone=Asia%2FTaipei&forecast_days=7`)).json();
+  const f=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_gusts_10m,precipitation&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&timezone=Asia%2FTaipei&forecast_days=7`)).json();
   const cur=f.current,isDay=cur.is_day===1,c=cond(cur.weather_code,isDay);
   $('temp').textContent=r0(cur.temperature_2m)+'°';
   $('hi').textContent=r0(f.daily.temperature_2m_max[0])+'°';
@@ -200,6 +205,17 @@ async function load(){
    buildSky(pd,pc,pv==='dusk'?new Date().toISOString():f.daily.sunrise[0],f.daily.sunset[0]);
    $('cond').textContent=cond(pc,pd).icon+' '+cond(pc,pd).text+'（預覽）';
   }else buildSky(isDay,cur.weather_code,f.daily.sunrise[0],f.daily.sunset[0]);
+  // 災害警示：僅重大狀況顯示小警示，無狀況維持原排版
+  const alerts=[];
+  const gust=cur.wind_gusts_10m||0,wind=cur.wind_speed_10m||0;
+  if(gust>=118||wind>=89)alerts.push('🌀 颱風強風警示（陣風 '+r0(gust)+' km/h）');
+  else if(gust>=88)alerts.push('🌀 強風警示（陣風 '+r0(gust)+' km/h）');
+  const rain1h=f.hourly.precipitation?Math.max(...f.hourly.precipitation.slice(0,24)):0;
+  if([65,82].includes(cur.weather_code)||(cur.precipitation||0)>=15||rain1h>=40)
+    alerts.push('🌧️ 豪大雨特報等級降雨，請留意積淹水');
+  else if([95,96,99].includes(cur.weather_code))alerts.push('⛈️ 雷雨警示，留意雷擊與瞬間強降雨');
+  if(new URLSearchParams(location.search).get('preview')==='alert')alerts.push('🌧️ 豪大雨特報等級降雨，請留意積淹水（預覽）');
+  window.__wxAlerts=alerts;renderAlerts();
   const nowH=new Date();nowH.setMinutes(0,0,0);
   let idx=f.hourly.time.findIndex(t=>new Date(t)>=nowH);if(idx<0)idx=0;
   let uvNow=f.hourly.uv_index[idx]??0;
@@ -231,6 +247,35 @@ async function load(){
   $('aqiSub').textContent=`PM2.5 ${r0(a.current.pm2_5)}　PM10 ${r0(a.current.pm10)} μg/m³`;
  }catch(e){$('aqiLevel').textContent='空汙資料載入失敗'}
 }
+function renderAlerts(){
+ const all=[...(window.__wxAlerts||[]),...(window.__eqAlerts||[])];
+ const el=$('alert');
+ if(all.length){el.textContent='⚠️ '+all.join('　');el.style.display='block'}
+ else el.style.display='none';
+}
+// 地震：ExpTech 即時串流，測站震度達 2 以上或有地震事件時警示
+(function eqWatch(){
+ try{
+  const es=new EventSource('https://api.lb.exptech.dev/api/v1/trem/sse/rts?mode=live');
+  es.onmessage=async ev=>{
+   try{
+    const bin=atob(ev.data),bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const txt=await new Response(stream).text();
+    const d=JSON.parse(txt);
+    const st=d.stations&&d.stations['1DEEC3C'];
+    const alerts=[];
+    if(st&&st.i>=2)alerts.push('🫨 地震警示：新營即時震度 '+st.i.toFixed(1)+'，注意安全');
+    else if(d.eq&&Object.keys(d.eq).length)alerts.push('🫨 地震事件發生中，請留意搖晃');
+    const prev=JSON.stringify(window.__eqAlerts||[]);
+    window.__eqAlerts=alerts;
+    if(JSON.stringify(alerts)!==prev)renderAlerts();
+   }catch(e){}
+  };
+  es.onerror=()=>{try{es.close()}catch(e){} setTimeout(eqWatch,60000)};
+ }catch(e){}
+})();
 function clock(){const d=new Date();
  $('clock').textContent=d.toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'long'})+'　'+
  d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}
