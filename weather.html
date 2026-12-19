@@ -33,7 +33,7 @@ html,body{height:100%;overflow:hidden;font-family:"PingFang TC","Microsoft Jheng
  background:linear-gradient(180deg,rgba(200,225,255,0),rgba(200,225,255,.75));
  animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(125vh)}}
-main{position:relative;z-index:2;display:flex;height:100%;padding:4.5vh 3.5vw 4.5vh;gap:3.5vw;transform:scale(.94);transform-origin:center}
+main{position:relative;z-index:2;display:flex;height:100%;padding:6.5vh 4.5vw 6.5vh;gap:3.5vw;transform:scale(.88);transform-origin:center}
 .left{flex:1.05;display:flex;flex-direction:column;justify-content:center}
 .loc{font-size:5.6vmin;font-weight:600;text-shadow:0 2px 14px rgba(0,0,0,.35)}
 .loc small{font-size:3.2vmin;opacity:.85;font-weight:400}
@@ -77,9 +77,9 @@ main{position:relative;z-index:2;display:flex;height:100%;padding:4.5vh 3.5vw 4.
  animation:alertPulse 1.6s ease-in-out infinite;white-space:nowrap}
 @keyframes alertPulse{0%,100%{opacity:1}50%{opacity:.72}}
 body.quake main,body.quake #bg{animation:shake .45s linear infinite}
-@keyframes shake{0%{transform:translate(0,0) scale(.97)}20%{transform:translate(-.7vw,.5vh) scale(.97)}
-40%{transform:translate(.6vw,-.4vh) scale(.97)}60%{transform:translate(-.5vw,-.6vh) scale(.97)}
-80%{transform:translate(.7vw,.4vh) scale(.97)}100%{transform:translate(0,0) scale(.97)}}
+@keyframes shake{0%{transform:translate(0,0) scale(.88)}20%{transform:translate(-.7vw,.5vh) scale(.88)}
+40%{transform:translate(.6vw,-.4vh) scale(.88)}60%{transform:translate(-.5vw,-.6vh) scale(.88)}
+80%{transform:translate(.7vw,.4vh) scale(.88)}100%{transform:translate(0,0) scale(.88)}}
 #err{position:fixed;left:3.5vw;bottom:3vh;z-index:3;font-size:2.2vmin;color:#ffd9d9}
 #flash{position:fixed;inset:0;background:#eaf2ff;opacity:0;pointer-events:none;z-index:1}
 #bolt{position:fixed;top:0;width:14vmin;height:52vh;z-index:1;opacity:0;pointer-events:none;
