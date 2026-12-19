@@ -102,9 +102,9 @@ body.quake main,body.quake #bg{animation:shake .45s linear infinite}
   <div class="card"><h2>逐時預報</h2><div class="hours" id="hours"></div></div>
   <div class="card"><h2>未來天氣</h2><div id="days"></div></div>
   <div class="duo">
-   <div class="card"><h2>☀️ 紫外線指數</h2><div class="big" id="uv">--</div>
+   <div class="card"><h2>紫外線指數</h2><div class="big" id="uv">--</div>
     <div class="level" id="uvLevel"></div><div class="sub" id="uvSub"></div></div>
-   <div class="card"><h2>🌫️ 空氣品質 AQI</h2><div class="big" id="aqi">--</div>
+   <div class="card"><h2>空氣品質 AQI</h2><div class="big" id="aqi">--</div>
     <div class="level" id="aqiLevel"></div><div class="sub" id="aqiSub"></div></div>
   </div>
  </section>
@@ -123,7 +123,28 @@ const RAIN=new Set([51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99]);
 const CLOUD=new Set([2,3,45,48]);
 const $=id=>document.getElementById(id);
 const r0=v=>Math.round(v);
-function cond(code,isDay){const w=WMO[code]||['—','🌡️','🌡️'];return{text:w[0],icon:isDay?w[1]:w[2]}}
+function cond(code,isDay){const w=WMO[code]||['—'];return{text:w[0],icon:svgIcon(code,isDay)}}
+function svgIcon(code,isDay){
+ const sun='<circle cx="20" cy="20" r="8" fill="#ffd23e"/><g stroke="#ffd23e" stroke-width="3" stroke-linecap="round"><path d="M20 4v5M20 31v5M4 20h5M31 20h5M9 9l3.5 3.5M27.5 27.5L31 31M31 9l-3.5 3.5M12.5 27.5L9 31"/></g>';
+ const moon='<path d="M27 5a14 14 0 1 0 8 21A16 16 0 0 1 27 5z" fill="#f2e9b8"/>';
+ const cloud='<path d="M13 31a8 8 0 0 1-.6-15.9A11 11 0 0 1 33.6 18 7.5 7.5 0 0 1 32 31z" fill="#e8eef5"/>';
+ const grey='<path d="M13 31a8 8 0 0 1-.6-15.9A11 11 0 0 1 33.6 18 7.5 7.5 0 0 1 32 31z" fill="#aebfd2"/>';
+ const drops='<g stroke="#5ec2ff" stroke-width="3.2" stroke-linecap="round"><path d="M15 34l-2 5M23 34l-2 5M31 34l-2 5"/></g>';
+ const bolt='<polygon points="24,30 16,42 22,42 18,50 30,37 24,37 29,30" fill="#ffd23e"/>';
+ const fog='<g stroke="#cfdbe8" stroke-width="3" stroke-linecap="round"><path d="M10 36h24M13 42h18"/></g>';
+ let inner;
+ if(code===0)inner=isDay?sun:moon;
+ else if(code===1)inner=isDay?sun.replace('cx="20" cy="20"','cx="16" cy="16"')+cloud:moon+cloud;
+ else if(code===2)inner=(isDay?sun:moon)+cloud;
+ else if(code===3)inner=grey;
+ else if(code===45||code===48)inner=grey+fog;
+ else if(code>=95)inner=grey+bolt;
+ else if(code>=71&&code<=86)inner=grey+'<g fill="#fff"><circle cx="15" cy="38" r="2.2"/><circle cx="23" cy="41" r="2.2"/><circle cx="31" cy="38" r="2.2"/></g>';
+ else if(RAIN.has(code))inner=(code===51||code===61||code===80)&&isDay?cloud+drops:grey+drops;
+ else inner=cloud;
+ return '<svg viewBox="0 0 44 52" style="width:1em;height:1.18em;vertical-align:-.18em">'+inner+'</svg>';
+}
+
 function uvInfo(u){if(u<3)return['低量級','#3ecf6e','不需防護'];if(u<6)return['中量級','#ffd23e','建議防曬'];
  if(u<8)return['高量級','#ff9a2e','加強防曬'];if(u<11)return['過量級','#ff5a4e','避免曝曬'];return['危險級','#b06ee8','避免外出曝曬']}
 function aqiInfo(a){if(a<=50)return['良好','#00e400'];if(a<=100)return['普通','#ffff00'];
@@ -199,7 +220,7 @@ async function load(){
   $('temp').textContent=r0(cur.temperature_2m)+'°';
   $('hi').textContent=r0(f.daily.temperature_2m_max[0])+'°';
   $('lo').textContent=r0(f.daily.temperature_2m_min[0])+'°';
-  $('cond').textContent=c.icon+' '+c.text;
+  $('cond').innerHTML=c.icon+' '+c.text;
   const sr=f.daily.sunrise[0].slice(11,16),ss=f.daily.sunset[0].slice(11,16);
   $('meta').innerHTML=`體感 ${r0(cur.apparent_temperature)}°　濕度 ${cur.relative_humidity_2m}%　風速 ${r0(cur.wind_speed_10m)} km/h<br>日出 ${sr}　日落 ${ss}`;
   const pv=new URLSearchParams(location.search).get('preview');
@@ -207,7 +228,7 @@ async function load(){
   if(pv&&PV[pv]){const[pc,pd]=PV[pv];
    const fakeDusk=pv==='dusk'?new Date().toTimeString().slice(0,5):null;
    buildSky(pd,pc,pv==='dusk'?new Date().toISOString():f.daily.sunrise[0],f.daily.sunset[0]);
-   $('cond').textContent=cond(pc,pd).icon+' '+cond(pc,pd).text+'（預覽）';
+   $('cond').innerHTML=cond(pc,pd).icon+' '+cond(pc,pd).text+'（預覽）';
   }else buildSky(isDay,cur.weather_code,f.daily.sunrise[0],f.daily.sunset[0]);
   // 災害警示：僅重大狀況顯示小警示，無狀況維持原排版
   const alerts=[];
