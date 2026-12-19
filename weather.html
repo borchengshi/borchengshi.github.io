@@ -80,6 +80,15 @@ body.quake main,body.quake #bg{animation:shake .45s linear infinite}
 @keyframes shake{0%{transform:translate(0,0) scale(.88)}20%{transform:translate(-.7vw,.5vh) scale(.88)}
 40%{transform:translate(.6vw,-.4vh) scale(.88)}60%{transform:translate(-.5vw,-.6vh) scale(.88)}
 80%{transform:translate(.7vw,.4vh) scale(.88)}100%{transform:translate(0,0) scale(.88)}}
+.splash{position:fixed;z-index:4;pointer-events:none;border:.28vmin solid rgba(190,225,255,.85);
+ border-radius:50%;transform:translate(-50%,-50%) scale(.2);opacity:.9;animation:splashOut .55s ease-out forwards}
+.splash::after{content:"";position:absolute;left:50%;top:-1.6vmin;width:.45vmin;height:1.3vmin;border-radius:1vmin;
+ background:rgba(200,232,255,.9);box-shadow:-1.1vmin .5vmin 0 -.1vmin rgba(200,232,255,.75),1.1vmin .5vmin 0 -.1vmin rgba(200,232,255,.75)}
+@keyframes splashOut{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.card{position:relative;overflow:hidden}
+.card .bead{position:absolute;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),rgba(180,215,245,.28) 55%,rgba(160,200,240,.08));
+ box-shadow:inset 0 -.15vmin .3vmin rgba(120,170,220,.35)}
 #err{position:fixed;left:3.5vw;bottom:3vh;z-index:3;font-size:2.2vmin;color:#ffd9d9}
 #flash{position:fixed;inset:0;background:#eaf2ff;opacity:0;pointer-events:none;z-index:1}
 #bolt{position:fixed;top:0;width:14vmin;height:52vh;z-index:1;opacity:0;pointer-events:none;
@@ -199,11 +208,30 @@ function buildSky(isDay,code,sunrise,sunset){
    rain.appendChild(d)}}
  else rain.style.display='none';
  stormOn=(code>=95);
+ rainSplashOn=RAIN.has(code);
+ document.querySelectorAll('.bead').forEach(e=>e.remove());
+ if(rainSplashOn){document.querySelectorAll('.card').forEach(card=>{
+   for(let i=0;i<26;i++){const b=document.createElement('i');b.className='bead';
+    const sz=(0.5+Math.random()*1.1).toFixed(2);
+    b.style.cssText=`left:${Math.random()*97}%;top:${Math.random()*94}%;width:${sz}vmin;height:${sz}vmin;opacity:${(0.35+Math.random()*0.55).toFixed(2)}`;
+    card.appendChild(b)}});
+  if(!splashTimer)splashLoop();}
+ else if(splashTimer){clearTimeout(splashTimer);splashTimer=null}
  if(stormOn&&!stormTimer)strike();
  if(!stormOn&&stormTimer){clearTimeout(stormTimer);stormTimer=null;
   $('flash').style.opacity=0;$('bolt').style.opacity=0}
 }
-let stormOn=false,stormTimer=null;
+let stormOn=false,stormTimer=null,rainSplashOn=false,splashTimer=null;
+function splashLoop(){
+ if(!rainSplashOn)return;
+ const cards=document.querySelectorAll('.card');
+ if(cards.length){const card=cards[Math.floor(Math.random()*cards.length)];
+  const r=card.getBoundingClientRect(),el=document.createElement('div');el.className='splash';
+  const sz=2.2+Math.random()*2.6;
+  el.style.cssText=`left:${r.left+Math.random()*r.width}px;top:${r.top+Math.random()*8}px;width:${sz}vmin;height:${sz*0.42}vmin`;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),600);}
+ splashTimer=setTimeout(splashLoop,90+Math.random()*260);
+}
 function strike(){
  if(!stormOn)return;
  const flash=$('flash'),bolt=$('bolt');
