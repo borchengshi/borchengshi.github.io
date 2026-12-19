@@ -59,9 +59,9 @@ main{position:relative;z-index:2;display:flex;height:100%;padding:6.5vh 4.5vw 6.
 .day .p{width:6.5vw;text-align:center;font-size:3vmin;color:#8fd3ff}
 .day .lo{width:5vw;text-align:right;font-size:3.7vmin;opacity:.85}
 .day .hi{width:5vw;font-size:3.7vmin;font-weight:600}
-.bar{flex:1;height:1.1vmin;border-radius:1vmin;background:rgba(255,255,255,.18);position:relative}
+.bar{flex:1;min-width:60px;height:min(1.1vmin,9px);border-radius:1vmin;background:rgba(255,255,255,.18);position:relative}
 .bar i{position:absolute;top:0;height:100%;border-radius:1vmin;background:linear-gradient(90deg,#ffd23e,#ff9a2e)}
-.bar b{position:absolute;top:50%;width:1.9vmin;height:1.9vmin;border-radius:50%;background:#fff;
+.bar b{position:absolute;top:50%;width:min(1.9vmin,14px);height:min(1.9vmin,14px);border-radius:50%;background:#fff;
  transform:translate(-50%,-50%);box-shadow:0 0 0 .35vmin rgba(255,255,255,.35)}
 .duo{display:flex;gap:2.6vh}
 .duo .card{flex:1}
@@ -213,15 +213,7 @@ function buildSky(isDay,code,sunrise,sunset){
    rain.appendChild(d)}}
  else rain.style.display='none';
  stormOn=(code>=95);
- rainSplashOn=RAIN.has(code);
- document.querySelectorAll('.bead').forEach(e=>e.remove());
- if(rainSplashOn){document.querySelectorAll('.card').forEach(card=>{
-   for(let i=0;i<42;i++){const b=document.createElement('i');b.className='bead';
-    const sz=(1.1+Math.random()*2.2).toFixed(2);
-    b.style.cssText=`left:${Math.random()*97}%;top:${Math.random()*94}%;width:${sz}vmin;height:${(sz*(1.25+Math.random()*0.45)).toFixed(2)}vmin;opacity:${(0.65+Math.random()*0.35).toFixed(2)};animation-duration:${(14+Math.random()*26).toFixed(0)}s;animation-delay:-${(Math.random()*30).toFixed(0)}s`;
-    card.appendChild(b)}});
-  if(!splashTimer)splashLoop();}
- else if(splashTimer){clearTimeout(splashTimer);splashTimer=null}
+ rainSplashOn=false;
  if(stormOn&&!stormTimer)strike();
  if(!stormOn&&stormTimer){clearTimeout(stormTimer);stormTimer=null;
   $('flash').style.opacity=0;$('bolt').style.opacity=0}
