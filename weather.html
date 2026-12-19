@@ -139,7 +139,7 @@ function svgIcon(code,isDay){
  else if(code===3)inner=grey;
  else if(code===45||code===48)inner=grey+fog;
  else if(code>=95)inner=grey+bolt;
- else if(code>=71&&code<=86)inner=grey+'<g fill="#fff"><circle cx="15" cy="38" r="2.2"/><circle cx="23" cy="41" r="2.2"/><circle cx="31" cy="38" r="2.2"/></g>';
+ else if([71,73,75,77,85,86].includes(code))inner=grey+'<g fill="#fff"><circle cx="15" cy="38" r="2.2"/><circle cx="23" cy="41" r="2.2"/><circle cx="31" cy="38" r="2.2"/></g>';
  else if(RAIN.has(code))inner=(code===51||code===61||code===80)&&isDay?cloud+drops:grey+drops;
  else inner=cloud;
  return '<svg viewBox="0 0 44 52" style="width:1em;height:1.18em;vertical-align:-.18em">'+inner+'</svg>';
