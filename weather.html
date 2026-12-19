@@ -85,14 +85,15 @@ body.quake main,body.quake #bg{animation:shake .45s linear infinite}
 .splash::after{content:"";position:absolute;left:50%;top:-1.6vmin;width:.45vmin;height:1.3vmin;border-radius:1vmin;
  background:rgba(200,232,255,.9);box-shadow:-1.1vmin .5vmin 0 -.1vmin rgba(200,232,255,.75),1.1vmin .5vmin 0 -.1vmin rgba(200,232,255,.75)}
 @keyframes splashOut{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@keyframes beadSlide{0%{transform:translateY(0) scaleY(1)}70%{transform:translateY(2.2vh) scaleY(1.12)}100%{transform:translateY(3.4vh) scaleY(1.18);opacity:.15}}
 .card{position:relative;overflow:hidden}
-.card .bead{position:absolute;border-radius:50%;pointer-events:none;
+.card .bead{position:absolute;border-radius:50% 50% 58% 58%/38% 38% 72% 72%;pointer-events:none;animation:beadSlide linear infinite}
  background:
- radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0 12%,rgba(255,255,255,.25) 26%,transparent 42%),
+ radial-gradient(circle at 32% 26%,rgba(255,255,255,.7) 0 10%,rgba(255,255,255,.16) 26%,transparent 42%),
  radial-gradient(circle at 50% 88%,rgba(190,225,255,.5),transparent 55%),
- radial-gradient(circle at 50% 50%,rgba(200,230,255,.10),rgba(150,195,240,.20) 72%,rgba(220,242,255,.42) 96%,rgba(255,255,255,.55));
+ radial-gradient(circle at 50% 50%,rgba(200,230,255,.05),rgba(150,195,240,.11) 72%,rgba(220,242,255,.26) 96%,rgba(255,255,255,.34));
  box-shadow:inset 0 -.35vmin .5vmin rgba(90,140,200,.45),inset 0 .25vmin .4vmin rgba(255,255,255,.35),
- 0 .45vmin .7vmin rgba(0,10,30,.35);backdrop-filter:brightness(1.25) saturate(1.2)}
+ 0 .45vmin .7vmin rgba(0,10,30,.35);backdrop-filter:brightness(1.12) saturate(1.08)}
 #err{position:fixed;left:3.5vw;bottom:3vh;z-index:3;font-size:2.2vmin;color:#ffd9d9}
 #flash{position:fixed;inset:0;background:#eaf2ff;opacity:0;pointer-events:none;z-index:1}
 #bolt{position:fixed;top:0;width:14vmin;height:52vh;z-index:1;opacity:0;pointer-events:none;
@@ -217,7 +218,7 @@ function buildSky(isDay,code,sunrise,sunset){
  if(rainSplashOn){document.querySelectorAll('.card').forEach(card=>{
    for(let i=0;i<26;i++){const b=document.createElement('i');b.className='bead';
     const sz=(0.6+Math.random()*1.5).toFixed(2);
-    b.style.cssText=`left:${Math.random()*97}%;top:${Math.random()*94}%;width:${sz}vmin;height:${(sz*(0.82+Math.random()*0.3)).toFixed(2)}vmin;opacity:${(0.55+Math.random()*0.45).toFixed(2)}`;
+    b.style.cssText=`left:${Math.random()*97}%;top:${Math.random()*94}%;width:${sz}vmin;height:${(sz*(1.25+Math.random()*0.45)).toFixed(2)}vmin;opacity:${(0.4+Math.random()*0.4).toFixed(2)};animation-duration:${(14+Math.random()*26).toFixed(0)}s;animation-delay:-${(Math.random()*30).toFixed(0)}s`;
     card.appendChild(b)}});
   if(!splashTimer)splashLoop();}
  else if(splashTimer){clearTimeout(splashTimer);splashTimer=null}
