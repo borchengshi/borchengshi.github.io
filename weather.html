@@ -116,6 +116,8 @@ body.quake main,body.quake #bg{animation:shake .45s linear infinite}
 #xmasText small{font-size:3.6vmin;color:#ffd76a;font-weight:700;letter-spacing:.18em}
 #xsnowman{position:absolute;left:2.6vw;bottom:7.5vh;width:13vmin;height:19vmin;
  filter:drop-shadow(0 1vmin 2.2vmin rgba(0,0,0,.45))}
+#xdeer{position:absolute;right:15.5vw;bottom:2.2vh;width:19vmin;height:18vmin;
+ filter:drop-shadow(0 1vmin 2.2vmin rgba(0,0,0,.45))}
 </style>
 </head>
 <body>
@@ -163,6 +165,42 @@ body.quake main,body.quake #bg{animation:shake .45s linear infinite}
  <rect x="76" y="130" width="14" height="6" fill="#ffd76a"/>
  <circle cx="65" cy="128" r="4.5" fill="#22223b"/><circle cx="65" cy="146" r="4.5" fill="#22223b"/>
  <circle cx="65" cy="164" r="4.5" fill="#22223b"/>
+</svg>
+<svg id="xdeer" viewBox="0 0 210 200">
+ <!-- 鹿角 -->
+ <g stroke="#e8cf9f" stroke-width="6" stroke-linecap="round" fill="none">
+  <path d="M62,34 C56,18 48,10 36,4"/><path d="M56,22 L42,20"/><path d="M50,13 L44,2"/>
+  <path d="M82,30 C84,14 90,6 100,0"/><path d="M86,17 L98,12"/><path d="M92,8 L102,4"/>
+ </g>
+ <!-- 腿 -->
+ <g fill="#8a5a2e">
+  <rect x="82" y="126" width="11" height="56" rx="5"/><rect x="104" y="130" width="11" height="52" rx="5"/>
+  <rect x="142" y="126" width="11" height="56" rx="5"/><rect x="162" y="130" width="11" height="52" rx="5"/>
+ </g>
+ <g fill="#4a2f18">
+  <rect x="80" y="176" width="15" height="9" rx="3"/><rect x="102" y="176" width="15" height="9" rx="3"/>
+  <rect x="140" y="176" width="15" height="9" rx="3"/><rect x="160" y="176" width="15" height="9" rx="3"/>
+ </g>
+ <!-- 尾巴 -->
+ <ellipse cx="188" cy="92" rx="13" ry="18" fill="#c98d54" transform="rotate(28 188 92)"/>
+ <!-- 身體 -->
+ <ellipse cx="128" cy="104" rx="60" ry="37" fill="#a9713f"/>
+ <ellipse cx="134" cy="116" rx="42" ry="24" fill="#c98d54"/>
+ <circle cx="150" cy="92" r="6" fill="#e8cf9f" opacity=".75"/><circle cx="168" cy="108" r="5" fill="#e8cf9f" opacity=".75"/>
+ <circle cx="128" cy="84" r="4.5" fill="#e8cf9f" opacity=".75"/>
+ <!-- 脖子與頭 -->
+ <polygon points="66,118 92,128 78,66 52,58" fill="#a9713f"/>
+ <ellipse cx="92" cy="44" rx="15" ry="8" fill="#8a5a2e" transform="rotate(24 92 44)"/>
+ <ellipse cx="60" cy="52" rx="30" ry="23" fill="#b57f47"/>
+ <ellipse cx="36" cy="62" rx="19" ry="14" fill="#e0b98a"/>
+ <circle cx="19" cy="58" r="8.5" fill="#e63946"/>
+ <circle cx="16" cy="55" r="2.8" fill="#fff" opacity=".85"/>
+ <circle cx="58" cy="47" r="4.6" fill="#2b1a0e"/>
+ <circle cx="59.6" cy="45.4" r="1.5" fill="#fff"/>
+ <ellipse cx="44" cy="66" rx="7" ry="5" fill="#ffb3ab" opacity=".75"/>
+ <!-- 項圈與鈴鐺 -->
+ <path d="M54,76 Q72,90 88,82 L92,94 Q72,104 50,88 Z" fill="#c1121f"/>
+ <circle cx="70" cy="98" r="8" fill="#ffd76a"/><circle cx="70" cy="101" r="2.4" fill="#b8860b"/>
 </svg>
 <svg id="xtree" viewBox="0 0 170 240">
  <polygon points="85,6 96,30 122,30 101,46 109,70 85,55 61,70 69,46 48,30 74,30" fill="#ffd76a"/>
