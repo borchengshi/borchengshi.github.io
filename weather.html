@@ -113,7 +113,9 @@ body.quake main,body.quake #bg{animation:shake .45s linear infinite}
  filter:drop-shadow(0 1vmin 2.4vmin rgba(0,0,0,.45))}
 #xmasText{display:none;font-size:4.6vmin;font-weight:700;color:#ffd76a;margin-top:1.6vh;
  text-shadow:0 2px 12px rgba(0,0,0,.5)}
-#xmasText small{font-size:3vmin;color:#ffb3ab;font-weight:600;letter-spacing:.12em}
+#xmasText small{font-size:3.6vmin;color:#ffd76a;font-weight:700;letter-spacing:.18em}
+#xsnowman{position:absolute;left:3.2vw;bottom:2.6vh;width:13vmin;height:19vmin;
+ filter:drop-shadow(0 1vmin 2.2vmin rgba(0,0,0,.45))}
 </style>
 </head>
 <body>
@@ -127,7 +129,7 @@ body.quake main,body.quake #bg{animation:shake .45s linear infinite}
   <div class="hilo"><span class="lab">最高</span> <span id="hi">--°</span>&nbsp;&nbsp;<span class="lab">最低</span> <span id="lo">--°</span></div>
   <div class="cond" id="cond">載入中…</div>
   <div class="meta" id="meta"></div>
-  <div id="xmasText">聖誕快樂<br><small>MERRY CHRISTMAS</small></div>
+  <div id="xmasText"><small>MERRY CHRISTMAS</small></div>
  </section>
  <section class="right">
   <div class="card"><h2>逐時預報</h2><div class="hours" id="hours"></div></div>
@@ -141,6 +143,27 @@ body.quake main,body.quake #bg{animation:shake .45s linear infinite}
  </section>
 </main>
 <div id="xmas"><div id="garland"></div>
+<svg id="xsnowman" viewBox="0 0 130 190">
+ <line x1="38" y1="112" x2="8" y2="86" stroke="#7a4a21" stroke-width="6" stroke-linecap="round"/>
+ <line x1="16" y1="94" x2="6" y2="78" stroke="#7a4a21" stroke-width="4" stroke-linecap="round"/>
+ <line x1="92" y1="112" x2="122" y2="84" stroke="#7a4a21" stroke-width="6" stroke-linecap="round"/>
+ <line x1="114" y1="92" x2="124" y2="76" stroke="#7a4a21" stroke-width="4" stroke-linecap="round"/>
+ <circle cx="65" cy="140" r="44" fill="#f4f9ff"/>
+ <circle cx="65" cy="78" r="30" fill="#ffffff"/>
+ <rect x="38" y="18" width="54" height="10" rx="4" fill="#22223b"/>
+ <rect x="47" y="0" width="36" height="22" rx="4" fill="#22223b"/>
+ <rect x="47" y="14" width="36" height="8" fill="#c1121f"/>
+ <circle cx="54" cy="72" r="4" fill="#22223b"/><circle cx="76" cy="72" r="4" fill="#22223b"/>
+ <polygon points="65,78 92,84 65,88" fill="#f77f00"/>
+ <circle cx="52" cy="90" r="3" fill="#22223b"/><circle cx="62" cy="95" r="3" fill="#22223b"/>
+ <circle cx="73" cy="95" r="3" fill="#22223b"/><circle cx="82" cy="89" r="3" fill="#22223b"/>
+ <circle cx="44" cy="86" r="6" fill="#ffb3ab" opacity=".8"/><circle cx="88" cy="86" r="6" fill="#ffb3ab" opacity=".8"/>
+ <rect x="36" y="100" width="58" height="13" rx="6" fill="#c1121f"/>
+ <rect x="76" y="108" width="14" height="30" rx="5" fill="#c1121f"/>
+ <rect x="76" y="130" width="14" height="6" fill="#ffd76a"/>
+ <circle cx="65" cy="128" r="4.5" fill="#22223b"/><circle cx="65" cy="146" r="4.5" fill="#22223b"/>
+ <circle cx="65" cy="164" r="4.5" fill="#22223b"/>
+</svg>
 <svg id="xtree" viewBox="0 0 170 240">
  <polygon points="85,6 96,30 122,30 101,46 109,70 85,55 61,70 69,46 48,30 74,30" fill="#ffd76a"/>
  <polygon points="85,34 122,96 48,96" fill="#1e7a46"/>
