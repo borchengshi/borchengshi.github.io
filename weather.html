@@ -118,6 +118,11 @@ body.quake main,body.quake #bg{animation:shake .45s linear infinite}
  filter:drop-shadow(0 1vmin 2.2vmin rgba(0,0,0,.45))}
 #xdeer{position:absolute;right:15.5vw;bottom:2.2vh;width:19vmin;height:18vmin;
  filter:drop-shadow(0 1vmin 2.2vmin rgba(0,0,0,.45))}
+/* 元旦限定（12/31–1/1 自動顯示，1/2 自動恢復；?preview=newyear 預覽） */
+#newyear{position:fixed;inset:0;z-index:3;pointer-events:none;display:none;overflow:hidden}
+#newyearText{display:none;font-size:4.2vmin;font-weight:700;color:#ffd76a;margin-top:1.6vh;letter-spacing:.12em;text-shadow:0 2px 12px rgba(0,0,0,.55)}
+.spark{position:absolute;width:.55vmin;height:.55vmin;border-radius:50%;animation:sparkFly 2.8s ease-out infinite}
+@keyframes sparkFly{0%{transform:translate(0,0) scale(1);opacity:0}12%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.35);opacity:0}}
 </style>
 </head>
 <body>
@@ -131,7 +136,7 @@ body.quake main,body.quake #bg{animation:shake .45s linear infinite}
   <div class="hilo"><span class="lab">最高</span> <span id="hi">--°</span>&nbsp;&nbsp;<span class="lab">最低</span> <span id="lo">--°</span></div>
   <div class="cond" id="cond">載入中…</div>
   <div class="meta" id="meta"></div>
-  <div id="xmasText"><small>MERRY CHRISTMAS</small></div>
+  <div id="xmasText"><small>MERRY CHRISTMAS</small></div><div id="newyearText"></div>
  </section>
  <section class="right">
   <div class="card"><h2>逐時預報</h2><div class="hours" id="hours"></div></div>
@@ -215,7 +220,7 @@ body.quake main,body.quake #bg{animation:shake .45s linear infinite}
  <rect x="18" y="214" width="30" height="22" rx="3" fill="#c1121f"/><rect x="30" y="214" width="6" height="22" fill="#ffd76a"/>
  <rect x="122" y="216" width="32" height="20" rx="3" fill="#1d6fb8"/><rect x="135" y="216" width="6" height="20" fill="#fff"/>
 </svg></div>
-<div id="alert"></div><div id="err"></div><div id="upd"></div>
+<div id="newyear"></div><div id="alert"></div><div id="err"></div><div id="upd"></div>
 <script>
 const LAT=23.31,LON=120.31;
 const WMO={0:['晴朗','☀️','🌙'],1:['大致晴朗','🌤️','🌙'],2:['局部多雲','⛅','☁️'],3:['多雲','☁️','☁️'],
@@ -446,6 +451,24 @@ function clock(){const d=new Date();
   const c=cols[i%cols.length],y=14+Math.sin(i/(N-1)*Math.PI*4)*10;
   b.style.cssText=`left:${(i/(N-1)*100).toFixed(2)}%;top:${((y+9)/46*100).toFixed(1)}%;background:radial-gradient(circle at 35% 35%,#fff 0%,${c} 45%,${c} 100%);box-shadow:0 0 2.2vmin .6vmin ${c}66;animation-delay:${(i%5)*0.32}s`;
   gar.appendChild(b)}
+})();
+/* 元旦限定：台北時間 12/31 與 1/1 全天顯示，1/2 自動恢復正常（頁面每 30 分鐘重載，跨日自動切換） */
+(function newyear(){
+ const pv=new URLSearchParams(location.search).get('preview');
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+ const yr=+parts.find(p=>p.type==='year').value,mo=+parts.find(p=>p.type==='month').value,da=+parts.find(p=>p.type==='day').value;
+ if(pv!=='newyear'&&!((mo===12&&da===31)||(mo===1&&da===1)))return;
+ const box=$('newyear');box.style.display='block';
+ const nt=$('newyearText');nt.textContent='HAPPY NEW YEAR '+(mo===12?yr+1:yr);nt.style.display='block';
+ const cols=['#ffd76a','#ff5964','#4cc9f0','#6bf178','#f72585'];
+ const centers=[[12,16],[88,14],[72,28],[28,10]];
+ centers.forEach(([cx,cy],ci)=>{
+  for(let i=0;i<28;i++){const a=i/28*Math.PI*2,d=5+Math.random()*4;
+   const sp=document.createElement('div');sp.className='spark';
+   const c=cols[(ci+i)%cols.length];
+   sp.style.cssText=`left:${cx}vw;top:${cy}vh;background:${c};box-shadow:0 0 1.4vmin ${c};--dx:${(Math.cos(a)*d).toFixed(2)}vmin;--dy:${(Math.sin(a)*d).toFixed(2)}vmin;animation-delay:${(ci*.7).toFixed(1)}s`;
+   box.appendChild(sp)}
+ });
 })();
 clock();setInterval(clock,20000);
 load();setInterval(load,10*60*1000);
