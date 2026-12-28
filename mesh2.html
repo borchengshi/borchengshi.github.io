@@ -121,13 +121,14 @@ box-shadow:inset 0 0 22px rgba(255,176,0,.18)}
 .tile .tm b{color:#fff}
 .tile .bar{height:.7vmin;min-height:4px;background:rgba(53,224,255,.14);margin-top:.5vmin}
 .tile .bar i{display:block;height:100%}
-.flap{display:inline-block;transform-origin:50% 50%;backface-visibility:hidden;
-animation:flapIn .5s cubic-bezier(.3,1.4,.5,1) both}
-@keyframes flapIn{
- 0%{transform:rotateX(92deg);opacity:0;background:rgba(53,224,255,.35)}
- 55%{transform:rotateX(-16deg);opacity:1;background:rgba(255,176,0,.28)}
- 78%{transform:rotateX(7deg)}
- 100%{transform:rotateX(0);background:transparent}}
+.flap{display:inline-block;min-width:.64em;text-align:center;padding:0 .06em;border-radius:2px;
+transform-origin:50% 50%;backface-visibility:hidden;
+background:linear-gradient(180deg,rgba(255,255,255,.10) 0 48%,rgba(0,0,0,.65) 49% 51%,rgba(255,255,255,.03) 52% 100%),#0a2231;
+box-shadow:inset 0 0 0 1px rgba(53,224,255,.22)}
+.flap.flipping{animation:flapDown .13s ease-in both}
+@keyframes flapDown{
+ 0%{transform:rotateX(-92deg);filter:brightness(1.7)}
+ 100%{transform:rotateX(0);filter:brightness(1)}}
 .tile .prog{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--amber);box-shadow:0 0 10px var(--amber)}
 .tile.active .prog{animation:prog linear forwards}
 @keyframes prog{from{width:0}to{width:100%}}
@@ -278,8 +279,27 @@ function bindControls(){
 let prevTileLines={};
 function flapLine(text,changed){
  if(!changed)return text;
- return [...text].map((ch,i)=>
-  `<span class="flap" style="animation-delay:${i*22}ms">${ch===" "?"\u00A0":ch}</span>`).join("");
+ return [...text].map(ch=>
+  `<span class="flap" data-c="${ch}">${ch===" "?"\u00A0":ch}</span>`).join("");
+}
+const FLAP_POOL="0123456789%・:.-/ABCDEF";
+const FLAP_POOL_ZH="電量利用率回傳分鐘小時前天";
+function animateFlaps(){
+ document.querySelectorAll(".tile .flap").forEach((el,i)=>{
+  const final=el.dataset.c;
+  const pool=/[\u4e00-\u9fff]/.test(final)?FLAP_POOL_ZH:FLAP_POOL;
+  let cycles=4+((Math.random()*4)|0);
+  setTimeout(function step(){
+   if(cycles-->0){
+    el.textContent=pool[(Math.random()*pool.length)|0];
+    el.classList.remove("flipping");void el.offsetWidth;el.classList.add("flipping");
+    setTimeout(step,125);
+   }else{
+    el.textContent=final===" "?"\u00A0":final;
+    el.classList.remove("flipping");void el.offsetWidth;el.classList.add("flipping");
+   }
+  },i*30);
+ });
 }
 function renderTiles(){
  document.getElementById("tiles").innerHTML=ORDER.map((name,i)=>{
@@ -300,6 +320,7 @@ function renderTiles(){
   </button>`;
  }).join("");
  document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>go(+t.dataset.i));
+ animateFlaps();
  const c={ok:0,warn:0,bad:0};ORDER.forEach(n=>c[nodeLevel(nodes[n])]++);
  document.getElementById("counts").innerHTML=loaded?
   `<span class="count ok">ONLINE ${c.ok}</span><span class="count warn">WATCH ${c.warn}</span><span class="count bad">ALERT ${c.bad}</span>`
