@@ -27,7 +27,8 @@ h1 span{color:var(--cyan);text-shadow:0 0 14px rgba(53,224,255,.6)}
 #clock{font-size:clamp(13px,2.2vh,24px);color:var(--cyan)}
 #updated{font-size:clamp(9px,1.2vh,12px);color:var(--dim)}
 /* main */
-main{display:grid;grid-template-columns:44% 1fr;gap:1vmin;min-height:0}
+main{display:grid;grid-template-columns:44% minmax(0,1fr);gap:1vmin;min-height:0;min-width:0}
+main>*{min-width:0}
 .panel{position:relative;border:1px solid rgba(53,224,255,.4);background:linear-gradient(165deg,rgba(6,32,44,.82),rgba(2,10,16,.94));
 clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));min-height:0}
 .panel.warn{border-color:rgba(255,176,0,.75)}
@@ -80,7 +81,7 @@ font-size:clamp(13px,2vh,21px);color:#c9f4ff}
 .controls button{background:rgba(6,32,44,.9);border:1px solid rgba(53,224,255,.55);color:var(--cyan);
 font-family:ui-monospace,monospace;font-size:clamp(11px,1.6vh,16px);padding:.3vmin 1.1vmin;cursor:pointer}
 .controls button:hover{background:rgba(53,224,255,.18)}
-.d-body{flex:1;display:grid;grid-template-columns:auto 1fr;gap:2vmin;align-items:center;min-height:0;padding-top:1vmin}
+.d-body{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2vmin;align-items:center;min-height:0;padding-top:1vmin}
 .ring-wrap{text-align:center}
 .ring{width:clamp(110px,24vh,240px);height:clamp(110px,24vh,240px)}
 .ring .bg{stroke:rgba(53,224,255,.14)}
@@ -88,7 +89,7 @@ font-family:ui-monospace,monospace;font-size:clamp(11px,1.6vh,16px);padding:.3vm
 .ring text{fill:#fff;font-weight:900}
 .ring .cap{fill:var(--dim);font-weight:400;letter-spacing:.2em}
 .ring-cap{font-family:ui-monospace,monospace;color:var(--dim);font-size:clamp(9px,1.3vh,13px);letter-spacing:.28em;margin-top:-1vmin}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:.9vmin 2.2vmin;font-family:ui-monospace,monospace}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.9vmin 2.2vmin;font-family:ui-monospace,monospace}
 .stat{border-left:3px solid rgba(53,224,255,.5);padding-left:1vmin}
 .stat .k{font-size:clamp(9px,1.3vh,13px);letter-spacing:.22em;color:var(--dim)}
 .stat .v{font-size:clamp(15px,2.7vh,29px);font-weight:800;color:#fff;line-height:1.25}
@@ -104,7 +105,7 @@ display:flex;justify-content:space-between}
 .trend-box .t b{color:var(--amber)}
 #trend{width:100%;height:clamp(56px,11vh,120px);display:block}
 /* bottom tiles */
-.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:1vmin}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1vmin}
 .tile{position:relative;text-align:left;cursor:pointer;color:var(--ink);overflow:hidden;
 border:1px solid rgba(53,224,255,.4);background:linear-gradient(160deg,rgba(6,32,44,.85),rgba(2,10,16,.95));
 padding:.8vmin 1.1vmin 1.1vmin;font-family:inherit;
@@ -126,12 +127,37 @@ box-shadow:inset 0 0 22px rgba(255,176,0,.18)}
 .fade{animation:fadeIn .45s ease}
 @keyframes fadeIn{from{opacity:.15;transform:translateX(14px)}to{opacity:1;transform:none}}
 @media (max-aspect-ratio:1/1){
- main{grid-template-columns:1fr;grid-template-rows:30% 1fr}
- .tiles{grid-template-columns:repeat(3,1fr)}
- .detail{padding-top:3.6vh}
- .ring{width:clamp(84px,15vh,140px);height:clamp(84px,15vh,140px)}
- #trend{height:7vh}
+ .frame{padding:8px;gap:8px}
+ header{flex-wrap:wrap;gap:4px 10px;padding:6px 10px}
+ h1{font-size:16px;letter-spacing:.08em}
  .sub{display:none}
+ .head-r{gap:8px}
+ .count{font-size:10px;padding:2px 6px}
+ #clock{font-size:14px}
+ #updated{font-size:9px}
+ main{grid-template-columns:minmax(0,1fr);grid-template-rows:27% minmax(0,1fr);gap:8px}
+ .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .tile{padding:6px 8px 9px}
+ .tile .tn{font-size:14px}
+ .tile .tm{font-size:10.5px;line-height:1.45}
+ .detail{padding:34px 12px 8px}
+ .d-name{font-size:30px}
+ .d-id{font-size:10.5px;overflow-wrap:anywhere}
+ .d-index{font-size:10px;letter-spacing:.18em}
+ .badge{font-size:12px;padding:3px 8px}
+ .wx{font-size:13px}
+ .controls button{font-size:11px;padding:2px 8px}
+ .d-body{gap:12px}
+ .ring{width:27vw;height:27vw;max-width:128px;max-height:128px}
+ .stats{gap:6px 12px}
+ .stat{padding-left:7px}
+ .stat .k{font-size:8.5px;letter-spacing:.1em}
+ .stat .v{font-size:15px;overflow-wrap:anywhere}
+ #trend{height:6.5vh}
+ .map-foot{font-size:9.5px;padding:16px 10px 6px}
+ .node-dot::after{width:calc(var(--halo,90px)*.5);height:calc(var(--halo,90px)*.5)}
+ .node-ring{width:40px;height:40px}
+ .node-label{font-size:9.5px!important}
 }
 </style></head><body>
 <div class="frame">
