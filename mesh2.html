@@ -10,9 +10,7 @@ html,body{height:100%;overflow:hidden}
 body{font-family:"Segoe UI","Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:#04090c;
 background-image:linear-gradient(rgba(53,224,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(53,224,255,.055) 1px,transparent 1px),radial-gradient(ellipse at 30% 0%,rgba(255,176,0,.07),transparent 55%);
 background-size:38px 38px,38px 38px,100% 100%}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
-background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.13) 3px 4px)}
-.frame{height:100dvh;display:grid;grid-template-rows:auto 1fr auto;gap:1vmin;padding:1.2vmin 1.4vmin}
+.frame{height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;gap:1vmin;padding:1.2vmin 1.4vmin}
 /* header */
 header{display:flex;align-items:center;justify-content:space-between;gap:2vmin;
 border:1px solid rgba(255,176,0,.45);background:linear-gradient(90deg,rgba(255,176,0,.10),rgba(4,20,28,.85) 40%);
@@ -166,7 +164,7 @@ const API="https://mesh-nodes.borchengshi.workers.dev/";
 const ORDER=["中林131","嘉義6A","中埔A3","南靖98","後壁73","新營32"];
 const COLORS={"中林131":"#ff6b6b","嘉義6A":"#38bdf8","中埔A3":"#4ade80","南靖98":"#fbbf24","後壁73":"#c084fc","新營32":"#22d3ee"};
 const ROTATE_MS=6000;
-let nodes={},wx={},history=null,idx=0,paused=false,timer=null;
+let nodes={},wx={},history=null,idx=0,paused=false,timer=null,loaded=false;
 function age(iso){if(!iso)return 1e9;return (Date.now()-new Date(iso))/36e5;}
 function ageText(h){return h<1?Math.round(h*60)+" 分鐘前":h<48?h.toFixed(1)+" 小時前":(h/24).toFixed(1)+" 天前";}
 function nodeLevel(n){
@@ -192,10 +190,10 @@ function renderDetail(){
  const panel=document.getElementById("detailPanel");
  document.getElementById("mapFocus").innerHTML="TARGET <b>"+name+"</b>";
  if(!n||n.error){
-  panel.className="panel detail bad";
+  panel.className="panel detail"+(loaded?" bad":"");
   el.innerHTML=`<div class="d-head fade"><div><div class="d-index">NODE 0${idx+1} / 06</div>
-   <div class="d-name">${name}</div><div class="d-id">資料讀取失敗，60 秒後自動重試</div></div>
-   <div class="d-right"><span class="badge bad">ALERT</span>${controls()}</div></div>`;
+   <div class="d-name">${name}</div><div class="d-id">${loaded?"資料讀取失敗，60 秒後自動重試":"連線中，讀取節點資料…"}</div></div>
+   <div class="d-right"><span class="badge ${loaded?"bad":"warn"}">${loaded?"ALERT":"SYNC"}</span>${controls()}</div></div>`;
   bindControls();drawTrend();return;
  }
  const lv=nodeLevel(n),infoAge=age(n.updated_at),posAge=age(n.position_updated_at);
@@ -244,7 +242,7 @@ function bindControls(){
 }
 function renderTiles(){
  document.getElementById("tiles").innerHTML=ORDER.map((name,i)=>{
-  const n=nodes[name],lv=nodeLevel(n);
+  const n=nodes[name],lv=loaded?nodeLevel(n):"warn";
   const batt=n&&!n.error?n.battery:null;
   const color=batt===null?"#ff4757":batt<20?"#ff4757":batt<60?"#ffb000":"#35e0ff";
   return `<button class="tile ${lv==="ok"?"":lv} ${i===idx?"active":""}" data-i="${i}">
@@ -257,8 +255,9 @@ function renderTiles(){
  }).join("");
  document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>go(+t.dataset.i));
  const c={ok:0,warn:0,bad:0};ORDER.forEach(n=>c[nodeLevel(nodes[n])]++);
- document.getElementById("counts").innerHTML=
-  `<span class="count ok">ONLINE ${c.ok}</span><span class="count warn">WATCH ${c.warn}</span><span class="count bad">ALERT ${c.bad}</span>`;
+ document.getElementById("counts").innerHTML=loaded?
+  `<span class="count ok">ONLINE ${c.ok}</span><span class="count warn">WATCH ${c.warn}</span><span class="count bad">ALERT ${c.bad}</span>`
+  :`<span class="count warn">SYNC…</span>`;
 }
 function go(i){idx=(i+ORDER.length)%ORDER.length;renderDetail();renderTiles();drawMap();schedule();}
 function schedule(){
@@ -312,7 +311,7 @@ function drawTrend(){
  ctx.strokeStyle="rgba(255,71,87,.65)";ctx.setLineDash([5,5]);
  ctx.beginPath();ctx.moveTo(pad.l,y20);ctx.lineTo(W-pad.r,y20);ctx.stroke();ctx.setLineDash([]);
  for(let h=0;h<=72;h+=24){const x=pad.l+iw*h/72,dt=new Date(t0+h*36e5);
-  ctx.fillStyle="#7fa8b8";ctx.fillText(`${dt.getMonth()+1}/${dt.getDate()}`,x-12,H-3);}
+  ctx.fillStyle="#7fa8b8";ctx.fillText(`${dt.getMonth()+1}/${dt.getDate()}`,Math.min(x-12,W-38),H-3);}
  const series=[...history.series].sort((a,b)=>(a.name===ORDER[idx])-(b.name===ORDER[idx]));
  for(const s of series){
   const active=s.name===ORDER[idx];
@@ -356,7 +355,7 @@ async function loadWx(list){
 async function load(){
  try{
   const d=await (await fetch(API+"?v="+Date.now())).json();
-  nodes={};d.nodes.forEach(n=>nodes[n.name]=n);
+  nodes={};d.nodes.forEach(n=>nodes[n.name]=n);loaded=true;
   document.getElementById("updated").textContent="UPDATED "+
    new Date(d.updated).toLocaleTimeString("zh-TW",{hour12:false})+"・每 60 秒更新";
   renderDetail();renderTiles();drawMap();loadWx(d.nodes);
