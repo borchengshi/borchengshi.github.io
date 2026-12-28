@@ -121,6 +121,13 @@ box-shadow:inset 0 0 22px rgba(255,176,0,.18)}
 .tile .tm b{color:#fff}
 .tile .bar{height:.7vmin;min-height:4px;background:rgba(53,224,255,.14);margin-top:.5vmin}
 .tile .bar i{display:block;height:100%}
+.flap{display:inline-block;transform-origin:50% 50%;backface-visibility:hidden;
+animation:flapIn .5s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes flapIn{
+ 0%{transform:rotateX(92deg);opacity:0;background:rgba(53,224,255,.35)}
+ 55%{transform:rotateX(-16deg);opacity:1;background:rgba(255,176,0,.28)}
+ 78%{transform:rotateX(7deg)}
+ 100%{transform:rotateX(0);background:transparent}}
 .tile .prog{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--amber);box-shadow:0 0 10px var(--amber)}
 .tile.active .prog{animation:prog linear forwards}
 @keyframes prog{from{width:0}to{width:100%}}
@@ -268,15 +275,26 @@ function bindControls(){
  if(p)p.onclick=()=>go(idx-1); if(x)x.onclick=()=>go(idx+1);
  if(s)s.onclick=()=>{paused=!paused;renderDetail();renderTiles();schedule();};
 }
+let prevTileLines={};
+function flapLine(text,changed){
+ if(!changed)return text;
+ return [...text].map((ch,i)=>
+  `<span class="flap" style="animation-delay:${i*22}ms">${ch===" "?"\u00A0":ch}</span>`).join("");
+}
 function renderTiles(){
  document.getElementById("tiles").innerHTML=ORDER.map((name,i)=>{
   const n=nodes[name],lv=loaded?nodeLevel(n):"warn";
   const batt=n&&!n.error?n.battery:null;
   const color=batt===null?"#ff4757":batt<20?"#ff4757":batt<60?"#ffb000":"#35e0ff";
+  const line1=`電量 ${batt===null?"—":batt+"%"}・利用率 ${n&&n.channel_utilization?n.channel_utilization.toFixed(1)+"%":"—"}`;
+  const line2=`回傳 ${n?ageText(age(n.updated_at)):"—"}`;
+  const prev=prevTileLines[name]||[];
+  const html1=flapLine(line1,loaded&&prev[0]!==line1);
+  const html2=flapLine(line2,loaded&&prev[1]!==line2);
+  prevTileLines[name]=[line1,line2];
   return `<button class="tile ${lv==="ok"?"":lv} ${i===idx?"active":""}" data-i="${i}">
    <div class="tn"><span style="color:${COLORS[name]}">●</span> ${name}<i class="${lv}">${LABEL[lv]}</i></div>
-   <div class="tm">電量 <b>${batt===null?"—":batt+"%"}</b>・利用率 <b>${n&&n.channel_utilization?n.channel_utilization.toFixed(1)+"%":"—"}</b><br>
-   回傳 ${n?ageText(age(n.updated_at)):"—"}</div>
+   <div class="tm">${html1}<br>${html2}</div>
    <div class="bar"><i style="width:${batt||0}%;background:${color}"></i></div>
    ${i===idx&&!paused?`<div class="prog" style="animation-duration:${ROTATE_MS}ms"></div>`:""}
   </button>`;
