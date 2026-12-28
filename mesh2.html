@@ -121,7 +121,7 @@ box-shadow:inset 0 0 22px rgba(255,176,0,.18)}
 .tile .tm b{color:#fff}
 .tile .bar{height:.7vmin;min-height:4px;background:rgba(53,224,255,.14);margin-top:.5vmin}
 .tile .bar i{display:block;height:100%}
-.flap{display:inline-block;min-width:.64em;text-align:center;padding:0 .06em;border-radius:2px;
+.flap{display:inline-block;min-width:.58em;text-align:center;padding:0 .03em;margin:0 .5px;border-radius:2px;
 transform-origin:50% 50%;backface-visibility:hidden;
 background:linear-gradient(180deg,rgba(255,255,255,.10) 0 48%,rgba(0,0,0,.65) 49% 51%,rgba(255,255,255,.03) 52% 100%),#0a2231;
 box-shadow:inset 0 0 0 1px rgba(53,224,255,.22)}
@@ -278,14 +278,13 @@ function bindControls(){
 }
 let prevTileLines={};
 function flapLine(text,changed){
- if(!changed)return text;
  return [...text].map(ch=>
-  `<span class="flap" data-c="${ch}">${ch===" "?"\u00A0":ch}</span>`).join("");
+  `<span class="flap" data-c="${ch}"${changed?' data-flip="1"':""}>${ch===" "?"\u00A0":ch}</span>`).join("");
 }
 const FLAP_POOL="0123456789%・:.-/ABCDEF";
 const FLAP_POOL_ZH="電量利用率回傳分鐘小時前天";
 function animateFlaps(){
- document.querySelectorAll(".tile .flap").forEach((el,i)=>{
+ document.querySelectorAll('.tile .flap[data-flip="1"]').forEach((el,i)=>{
   const final=el.dataset.c;
   const pool=/[\u4e00-\u9fff]/.test(final)?FLAP_POOL_ZH:FLAP_POOL;
   let cycles=4+((Math.random()*4)|0);
