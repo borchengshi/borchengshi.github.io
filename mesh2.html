@@ -127,19 +127,19 @@ box-shadow:inset 0 0 22px rgba(255,176,0,.18)}
 .fade{animation:fadeIn .3s ease}
 @keyframes fadeIn{from{opacity:.25}to{opacity:1}}
 #noise{position:absolute;inset:0;z-index:30;width:100%;height:100%;pointer-events:none;
-visibility:hidden;opacity:0;image-rendering:pixelated;mix-blend-mode:screen}
+visibility:hidden;opacity:0;image-rendering:pixelated}
 #noise.on{visibility:visible}
 .panel.glitching #detail,.panel.glitching .trend-box{animation:glitchShift .11s steps(2) infinite}
 @keyframes glitchShift{
  0%{transform:translate(0,0) skewX(0);filter:none}
  25%{transform:translate(-7px,2px) skewX(-1.6deg);
      filter:drop-shadow(4px 0 rgba(255,0,80,.65)) drop-shadow(-4px 0 rgba(0,255,255,.65)) contrast(1.5)}
- 50%{transform:translate(6px,-3px) skewX(1.2deg);filter:hue-rotate(70deg) contrast(1.7) brightness(1.35)}
+ 50%{transform:translate(6px,-3px) skewX(1.2deg);filter:hue-rotate(70deg) contrast(1.35) brightness(.92)}
  75%{transform:translate(-4px,1px) skewX(.8deg);
      filter:drop-shadow(-5px 0 rgba(255,176,0,.7)) drop-shadow(5px 0 rgba(53,224,255,.7))}
  100%{transform:translate(3px,0) skewX(-.6deg);filter:invert(.12) contrast(1.4)}}
 .panel.glitching{animation:panelFlicker .09s steps(1) infinite}
-@keyframes panelFlicker{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45)}}
+@keyframes panelFlicker{0%,100%{filter:brightness(1)}50%{filter:brightness(1.1)}}
 @media (max-aspect-ratio:1/1){
  .frame{padding:8px;gap:8px}
  header{flex-wrap:wrap;gap:4px 10px;padding:6px 10px}
@@ -305,17 +305,17 @@ function drawNoise(ctx,w,h,intensity){
  const img=ctx.createImageData(w,h),d=img.data;
  for(let i=0;i<d.length;i+=4){
   const r=Math.random();
-  if(r<.72){const v=(Math.random()*255)|0;d[i]=v*.55;d[i+1]=v*.95;d[i+2]=v;}
-  else if(r<.88){d[i]=255;d[i+1]=176;d[i+2]=0;}
-  else if(r<.96){d[i]=255;d[i+1]=0;d[i+2]=90;}
-  else{d[i]=0;d[i+1]=255;d[i+2]=255;}
+  if(r<.72){const v=(Math.random()*150)|0;d[i]=v*.4;d[i+1]=v*.75;d[i+2]=v*.85;}
+  else if(r<.88){d[i]=150;d[i+1]=104;d[i+2]=0;}
+  else if(r<.96){d[i]=140;d[i+1]=0;d[i+2]=52;}
+  else{d[i]=0;d[i+1]=140;d[i+2]=150;}
   d[i+3]=255;
  }
  ctx.putImageData(img,0,0);
  // horizontal tear bars
  for(let k=0;k<7;k++){
   const y=(Math.random()*h)|0,bh=1+((Math.random()*5)|0);
-  ctx.fillStyle=Math.random()<.5?"rgba(255,176,0,.85)":"rgba(53,224,255,.85)";
+  ctx.fillStyle=Math.random()<.5?"rgba(190,132,0,.45)":"rgba(40,150,175,.45)";
   ctx.fillRect(0,y,w,bh);
   const sy=(Math.random()*h)|0;
   try{ctx.drawImage(ctx.canvas,0,sy,w,bh+2,(Math.random()*36-18),sy,w,bh+2);}catch(e){}
@@ -332,7 +332,7 @@ function noiseSwap(next){
  function frame(now){
   const t=now-t0;
   const intensity=t<SWAP?t/SWAP:Math.max(0,1-(t-SWAP)/(TOTAL-SWAP));
-  cv.style.opacity=(0.25+0.75*intensity).toFixed(2);
+  cv.style.opacity=(0.15+0.5*intensity).toFixed(2);
   drawNoise(ctx,cv.width,cv.height,Math.min(1,intensity+.25));
   if(!swapped&&t>=SWAP){
    swapped=true;idx=next;renderDetail();renderTiles();drawMap();schedule();
