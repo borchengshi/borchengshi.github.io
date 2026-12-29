@@ -74,6 +74,11 @@ background:linear-gradient(transparent,rgba(2,10,16,.92) 45%);padding:2.2vmin 1.
 .wave-read{position:absolute;top:.5vmin;right:2.6vmin;z-index:600;font-family:ui-monospace,monospace;
 font-size:clamp(10px,1.6vh,16px);color:var(--cyan)}
 .wave-read b{color:#fff}
+.wave-panel.quake{border-color:var(--red);animation:quakeFlash .55s steps(1) infinite}
+@keyframes quakeFlash{0%,55%{box-shadow:inset 0 0 46px rgba(255,71,87,.55);background:linear-gradient(165deg,rgba(80,8,16,.92),rgba(30,2,6,.96))}
+56%,100%{box-shadow:inset 0 0 8px rgba(255,71,87,.15);background:linear-gradient(165deg,rgba(6,32,44,.82),rgba(2,10,16,.94))}}
+.wave-panel.quake .ptitle{background:var(--red);color:#fff}
+.wave-panel.quake .wave-read{color:#ffb3ba;font-weight:800}
 /* detail */
 .detail{padding:4.6vh 1.8vmin 1.2vmin;display:flex;flex-direction:column;min-height:0}
 #detail{display:flex;flex-direction:column;flex:none}
@@ -574,8 +579,10 @@ loadTrend();setInterval(loadTrend,300000);
 let pgaNow=0,intNow=0;const pgaHist=[];
 const QUAKE_PREVIEW=new URLSearchParams(location.search).get("preview")==="quake";
 function waveReadout(){
+ const quake=intNow>=2;
+ document.querySelector(".wave-panel").classList.toggle("quake",quake);
  document.getElementById("waveRead").innerHTML=
-  `震度 <b>${intNow.toFixed(1)}</b>・PGA <b>${pgaNow.toFixed(2)}</b> gal`+(QUAKE_PREVIEW?"・預覽":"");
+  (quake?"⚠️ 地震警示・":"")+`震度 <b>${intNow.toFixed(1)}</b>・PGA <b>${pgaNow.toFixed(2)}</b> gal`+(QUAKE_PREVIEW?"・預覽":"");
 }
 if(QUAKE_PREVIEW){
  const t0=Date.now();
