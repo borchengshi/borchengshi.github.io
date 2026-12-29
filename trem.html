@@ -158,9 +158,9 @@ function drawWave(){
   ctx.closePath();ctx.fillStyle="rgba(56,189,248,.14)";ctx.fill();
  }
  // synthetic carrier waveform, amplitude = smoothed PGA
- const col=intNow>=2?"#f87171":intNow>=0.5?"#fbbf24":"#4ade80";
- ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=2;
- ctx.shadowColor=col;ctx.shadowBlur=7;
+ const col=intNow>=2?"#f87171":intNow>=0.5?"#fbbf24":"#22a06b";
+ ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=intNow>=2?2.6:2;
+ ctx.shadowColor=col;ctx.shadowBlur=intNow>=2?12:intNow>=0.5?7:2;
  for(let x=44;x<=W-8;x+=2){
   const age=(W-8-x)/(W-52)*6; // waveform window ~6 seconds
   const t=phase-age*9;
