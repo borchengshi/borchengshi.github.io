@@ -19,6 +19,9 @@ th,td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.15);text-align:
 th{color:#bae6fd}
 .verdict{font-weight:700}.ok{color:#4ade80}.warn{color:#fbbf24}.bad{color:#f87171}
 #updated{margin-top:3vh;color:#94a3b8;text-align:center}
+.wave-box{background:rgba(0,0,0,.35);border:1px solid rgba(125,211,252,.35);border-radius:20px;padding:1.6vh 1.6vw}
+#wave{width:100%;height:24vh;display:block}
+.wave-note{color:#94a3b8;font-size:clamp(12px,1.3vw,16px);margin-top:.8vh;text-align:center}
 </style></head><body><div class="wrap">
 <h1>TREM 測站 1DEEC3C</h1>
 <div class="sub" id="place">臺南市新營區・3 樓・ES-Pro</div>
@@ -27,6 +30,9 @@ th{color:#bae6fd}
  <div class="box"><div class="label">PGA</div><div class="value" id="pga">—</div><div class="unit">gal</div></div>
  <div class="box"><div class="label">測站狀態</div><div class="value" id="online">連線中</div><div class="unit" id="lastseen"></div></div>
 </div>
+<h2>即時震動波形（PGA）</h2>
+<div class="wave-box"><canvas id="wave"></canvas>
+<div class="wave-note" id="waveNote">波形振幅依即時 PGA 數值產生（串流約每秒更新），為視覺呈現、非測站原始加速度波形；淺色包絡為近 60 秒 PGA 走勢</div></div>
 <h2>近 24 小時觸發紀錄</h2>
 <table><thead><tr><th>觸發時間</th><th>信任狀態</th><th>信任分數</th><th>判定結果</th><th>發報節點</th></tr></thead>
 <tbody id="rows"><tr><td colspan="5">載入中…</td></tr></tbody></table>
@@ -54,6 +60,7 @@ function connect(){
         document.getElementById("intensity").textContent=st.i.toFixed(1);
         document.getElementById("intensity").style.color=st.i>=2?"#f87171":st.i>=0.5?"#fbbf24":"#fff";
         document.getElementById("pga").textContent=st.pga.toFixed(2);
+        pgaNow=st.pga;intNow=st.i;pgaHist.push({t:Date.now(),v:st.pga});
         el.textContent="在線";el.className="value on";
         document.getElementById("lastseen").textContent="最後回傳 "+new Date().toLocaleTimeString("zh-TW",{hour12:false});
       }
@@ -98,5 +105,68 @@ async function loadTriggers(){
     document.getElementById("updated").textContent="觸發紀錄載入失敗，稍後自動重試";
   }
 }
+
+// ---- PGA dynamic waveform ----
+let pgaNow=0,intNow=0;const pgaHist=[];
+const PREVIEW=new URLSearchParams(location.search).get("preview")==="quake";
+if(PREVIEW){
+ document.getElementById("waveNote").textContent="預覽模式：模擬 PGA 上升至約 25 gal 後衰減的波形（非即時資料）";
+ const t0=Date.now();
+ setInterval(()=>{const s=((Date.now()-t0)/1000)%24;
+  pgaNow=s<3?0.5+s*1.5:s<7?5+(s-3)*5:Math.max(0.5,25*Math.exp(-(s-7)/4));
+  intNow=pgaNow>15?3.2:pgaNow>6?2.1:pgaNow>2?1.2:0.2;
+  pgaHist.push({t:Date.now(),v:pgaNow});
+  document.getElementById("pga").textContent=pgaNow.toFixed(2);
+  document.getElementById("intensity").textContent=intNow.toFixed(1);
+ },200);
+}
+let env=0,phase=0;
+function drawWave(){
+ const cv=document.getElementById("wave"),ctx=cv.getContext("2d");
+ const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+ if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr;}
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ const now=Date.now();
+ while(pgaHist.length&&pgaHist[0].t<now-60000)pgaHist.shift();
+ const peak=pgaHist.reduce((m,p)=>Math.max(m,p.v),0);
+ const FS=Math.max(2,Math.ceil(peak*1.25));
+ env+=(pgaNow-env)*0.08; phase+=0.55;
+ const mid=H/2,amp=(H/2-14)/FS;
+ ctx.clearRect(0,0,W,H);
+ ctx.font="12px ui-monospace,monospace";
+ [-1,-0.5,0,0.5,1].forEach(f=>{const y=mid-f*(H/2-14);
+  ctx.strokeStyle=f===0?"rgba(125,211,252,.55)":"rgba(125,211,252,.16)";
+  ctx.beginPath();ctx.moveTo(44,y);ctx.lineTo(W-8,y);ctx.stroke();
+  ctx.fillStyle="#7dd3fc";ctx.fillText((f*FS).toFixed(f%1?1:0),6,y+4);});
+ ctx.fillStyle="#7dd3fc";ctx.fillText("gal",6,14);
+ ctx.fillText("近60秒峰值 "+peak.toFixed(2)+" gal",W-170,14);
+ // PGA envelope (real samples, last 60s)
+ if(pgaHist.length>1){
+  ctx.beginPath();
+  pgaHist.forEach((p,i)=>{const x=44+(W-52)*(1-(now-p.t)/60000),y=mid-p.v*amp;
+   i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+  for(let i=pgaHist.length-1;i>=0;i--){const p=pgaHist[i];
+   ctx.lineTo(44+(W-52)*(1-(now-p.t)/60000),mid+p.v*amp);}
+  ctx.closePath();ctx.fillStyle="rgba(56,189,248,.14)";ctx.fill();
+ }
+ // synthetic carrier waveform, amplitude = smoothed PGA
+ const col=intNow>=2?"#f87171":intNow>=0.5?"#fbbf24":"#4ade80";
+ ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=2;
+ ctx.shadowColor=col;ctx.shadowBlur=7;
+ for(let x=44;x<=W-8;x+=2){
+  const age=(W-8-x)/(W-52)*6; // waveform window ~6 seconds
+  const t=phase-age*9;
+  const carrier=Math.sin(t*2.1)*0.55+Math.sin(t*3.7+1.3)*0.3+Math.sin(t*6.3+4.1)*0.15;
+  // envelope along window from history where available
+  let e=env;
+  const ht=now-age*1000;
+  for(let i=pgaHist.length-1;i>=0;i--){if(pgaHist[i].t<=ht){e=pgaHist[i].v;break;}}
+  const y=mid-carrier*Math.max(e,0.12)*amp;
+  x===44?ctx.moveTo(x,y):ctx.lineTo(x,y);
+ }
+ ctx.stroke();ctx.shadowBlur=0;
+ requestAnimationFrame(drawWave);
+}
+requestAnimationFrame(drawWave);
 connect();loadTriggers();setInterval(loadTriggers,300000);
 </script></body></html>
