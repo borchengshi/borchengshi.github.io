@@ -74,6 +74,10 @@ background:linear-gradient(transparent,rgba(2,10,16,.92) 45%);padding:2.2vmin 1.
 .wave-read{position:absolute;top:.5vmin;right:2.6vmin;z-index:600;font-family:ui-monospace,monospace;
 font-size:clamp(10px,1.6vh,16px);color:var(--cyan)}
 .wave-read b{color:#fff}
+#mapNoise{position:absolute;inset:0;z-index:650;pointer-events:none;opacity:0}
+.map-panel.glitch #map{animation:mapJitter .12s steps(2) infinite}
+@keyframes mapJitter{0%{transform:translate(0,0)}25%{transform:translate(-3px,1px) skewX(.4deg)}
+50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,-2px) skewX(-.4deg)}100%{transform:translate(0,0)}}
 .wave-panel.quake{border-color:var(--red);animation:quakeFlash .55s steps(1) infinite}
 @keyframes quakeFlash{0%,55%{box-shadow:inset 0 0 46px rgba(255,71,87,.55);background:linear-gradient(165deg,rgba(80,8,16,.92),rgba(30,2,6,.96))}
 56%,100%{box-shadow:inset 0 0 8px rgba(255,71,87,.15);background:linear-gradient(165deg,rgba(6,32,44,.82),rgba(2,10,16,.94))}}
@@ -204,7 +208,7 @@ box-shadow:inset 0 0 0 1px rgba(53,224,255,.22)}
  <div class="left-col">
  <section class="panel map-panel">
   <div class="ptitle">SECTOR MAP // 嘉義—台南北境</div>
-  <div id="map"></div>
+  <div id="map"></div><canvas id="mapNoise"></canvas>
   <div class="map-foot"><span>鏈路 <b>中林131 → 嘉義6A → 中埔A3 → 南靖98 → 後壁73 → 新營32</b></span><span id="mapFocus">TARGET --</span></div>
  </section>
  <section class="panel wave-panel">
@@ -656,4 +660,39 @@ function drawSeismic(){
  requestAnimationFrame(drawSeismic);
 }
 requestAnimationFrame(drawSeismic);
+
+// ---- occasional noise interference on sector map (random ~3-4x/hour) ----
+(function(){
+ const cv=document.getElementById("mapNoise"),panel=cv.closest(".map-panel");
+ const preview=new URLSearchParams(location.search).get("preview")==="noise";
+ function burst(){
+  const W=panel.clientWidth,H=panel.clientHeight;
+  cv.width=Math.ceil(W/3);cv.height=Math.ceil(H/3);
+  cv.style.width=W+"px";cv.style.height=H+"px";
+  const ctx=cv.getContext("2d"),img=ctx.createImageData(cv.width,cv.height);
+  const t0=performance.now(),dur=650+Math.random()*450;
+  panel.classList.add("glitch");cv.style.opacity="1";
+  (function frame(){
+   const d=img.data;
+   for(let i=0;i<d.length;i+=4){
+    const v=Math.random()*255|0;
+    d[i]=v;d[i+1]=v;d[i+2]=v;d[i+3]=Math.random()<0.55?46:0;
+   }
+   ctx.putImageData(img,0,0);
+   // horizontal tear bars
+   for(let k=0;k<4;k++){
+    const y=Math.random()*cv.height,h=2+Math.random()*7;
+    ctx.fillStyle=`rgba(${Math.random()<.5?"53,224,255":"255,71,87"},${0.10+Math.random()*0.16})`;
+    ctx.fillRect(0,y,cv.width,h);
+   }
+   if(performance.now()-t0<dur)requestAnimationFrame(frame);
+   else{cv.style.opacity="0";panel.classList.remove("glitch");schedule();}
+  })();
+ }
+ function schedule(){
+  const wait=preview?3500+Math.random()*2500:(12+Math.random()*8)*60000; // avg ~15min => ~4/hr
+  setTimeout(burst,wait);
+ }
+ schedule();
+})();
 </script></body></html>
