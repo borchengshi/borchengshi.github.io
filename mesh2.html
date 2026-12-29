@@ -68,6 +68,7 @@ background:linear-gradient(transparent,rgba(2,10,16,.92) 45%);padding:2.2vmin 1.
 .map-foot b{color:var(--amber)}
 /* detail */
 .detail{padding:4.6vh 1.8vmin 1.2vmin;display:flex;flex-direction:column;min-height:0}
+#detail{display:flex;flex-direction:column;flex:1.15;min-height:0}
 .d-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1vmin}
 .d-index{font-family:ui-monospace,monospace;color:var(--amber);font-size:clamp(11px,1.7vh,17px);letter-spacing:.3em}
 .d-name{font-size:clamp(28px,5.6vh,60px);font-weight:900;line-height:1.05;color:#fff;text-shadow:0 0 20px rgba(53,224,255,.45)}
@@ -104,11 +105,11 @@ font-family:ui-monospace,monospace;font-size:clamp(11px,1.6vh,16px);padding:.3vm
 .meter{height:.85vmin;min-height:5px;background:rgba(53,224,255,.13);margin-top:.35vmin;position:relative}
 .meter i{display:block;height:100%;background:linear-gradient(90deg,#0e7490,var(--cyan));box-shadow:0 0 9px rgba(53,224,255,.7)}
 .meter.tx i{background:linear-gradient(90deg,#b45309,var(--amber));box-shadow:0 0 9px rgba(255,176,0,.7)}
-.trend-box{border-top:1px dashed rgba(53,224,255,.35);padding-top:.7vmin}
+.trend-box{border-top:1px dashed rgba(53,224,255,.35);padding-top:.7vmin;flex:1;display:flex;flex-direction:column;min-height:0}
 .trend-box .t{font-family:ui-monospace,monospace;font-size:clamp(9px,1.3vh,13px);letter-spacing:.24em;color:var(--dim);
 display:flex;justify-content:space-between}
 .trend-box .t b{color:var(--amber)}
-#trend{width:100%;height:clamp(56px,11vh,120px);display:block}
+#trend,#trendU{width:100%;flex:1;min-height:44px;display:block}
 /* bottom tiles */
 .tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1vmin}
 .tile{position:relative;text-align:left;cursor:pointer;color:var(--ink);overflow:hidden;
@@ -168,7 +169,7 @@ box-shadow:inset 0 0 0 1px rgba(53,224,255,.22)}
  .stat{padding-left:7px}
  .stat .k{font-size:8.5px;letter-spacing:.1em}
  .stat .v{font-size:15px;overflow-wrap:anywhere}
- #trend{height:6.5vh}
+ #trend,#trendU{min-height:34px}
  .map-foot{font-size:9.5px;padding:16px 10px 6px}
  .node-dot::after{width:calc(var(--halo,90px)*.5);height:calc(var(--halo,90px)*.5)}
  .node-ring{width:40px;height:40px}
@@ -196,6 +197,8 @@ box-shadow:inset 0 0 0 1px rgba(53,224,255,.22)}
   <div class="trend-box">
    <div class="t"><span>BATTERY TREND // 近 72 小時電量</span><span>紅虛線 = 暫定低電量門檻 <b>20%</b></span></div>
    <canvas id="trend"></canvas>
+   <div class="t" style="margin-top:.6vmin"><span>CHANNEL TREND // 近 72 小時頻道利用率</span><span>橘虛線 = 通知門檻 <b>20%</b>・頂格 25% 壅塞</span></div>
+   <canvas id="trendU"></canvas>
   </div>
    </section>
 </main>
@@ -236,7 +239,7 @@ function renderDetail(){
   el.innerHTML=`<div class="d-head fade"><div><div class="d-index">NODE 0${idx+1} / 06</div>
    <div class="d-name">${name}</div><div class="d-id">${loaded?"資料讀取失敗，60 秒後自動重試":"連線中，讀取節點資料…"}</div></div>
    <div class="d-right"><span class="badge ${loaded?"bad":"warn"}">${loaded?"ALERT":"SYNC"}</span>${controls()}</div></div>`;
-  bindControls();drawTrend();return;
+  bindControls();drawTrend();drawTrendU();return;
  }
  const lv=nodeLevel(n),infoAge=age(n.updated_at),posAge=age(n.position_updated_at);
  panel.className="panel detail"+(lv==="ok"?"":" "+lv);
@@ -270,7 +273,7 @@ function renderDetail(){
     ${stat("開機時間 UPTIME",n.uptime_seconds?Math.floor(n.uptime_seconds/86400)+"<small> 天</small>":"—")}
    </div>
   </div></div>`;
- bindControls();drawTrend();
+ bindControls();drawTrend();drawTrendU();
 }
 function controls(){
  return `<div class="controls"><button id="btnPrev" title="上一台">◀</button>
@@ -440,6 +443,38 @@ function drawTrend(){
  }
  ctx.globalAlpha=1;ctx.shadowBlur=0;
 }
+
+function drawTrendU(){
+ const cv=document.getElementById("trendU");if(!cv||!history)return;
+ const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+ if(!W||!H)return;
+ cv.width=W*dpr;cv.height=H*dpr;
+ const ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
+ const pad={l:34,r:8,t:6,b:16},iw=W-pad.l-pad.r,ih=H-pad.t-pad.b,MAX=25;
+ const now=Date.now(),t0=now-72*36e5;
+ ctx.clearRect(0,0,W,H);ctx.font="10px ui-monospace,monospace";
+ [0,10,20,25].forEach(v=>{const y=pad.t+ih*(1-v/MAX);
+  ctx.strokeStyle=v===20?"rgba(255,176,0,.7)":"rgba(53,224,255,.14)";
+  ctx.setLineDash(v===20?[5,5]:[]);
+  ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=v===20?"#ffb000":"#7fa8b8";ctx.fillText(v+"%",2,y+3);});
+ for(let h=0;h<=72;h+=24){const x=pad.l+iw*h/72,dt=new Date(t0+h*36e5);
+  ctx.fillStyle="#7fa8b8";ctx.fillText(`${dt.getMonth()+1}/${dt.getDate()}`,Math.min(x-12,W-38),H-3);}
+ const series=[...history.series].sort((a,b)=>(a.name===ORDER[idx])-(b.name===ORDER[idx]));
+ for(const s of series){
+  const active=s.name===ORDER[idx];
+  ctx.strokeStyle=COLORS[s.name]||"#fff";ctx.globalAlpha=active?1:.28;
+  ctx.lineWidth=active?2.6:1.4;ctx.shadowColor=COLORS[s.name];ctx.shadowBlur=active?8:0;
+  ctx.beginPath();let started=false;
+  for(const p of s.points){
+   if(p.u==null||isNaN(p.u)){started=false;continue;}
+   const x=pad.l+iw*(p.t-t0)/(72*36e5),y=pad.t+ih*(1-Math.min(p.u,MAX)/MAX);
+   started?ctx.lineTo(x,y):ctx.moveTo(x,y);started=true;
+  }
+  ctx.stroke();
+ }
+ ctx.globalAlpha=1;ctx.shadowBlur=0;
+}
 function wxIcon(code,isDay){
  const sun='<circle cx="20" cy="20" r="8" fill="#ffd23e"/><g stroke="#ffd23e" stroke-width="3" stroke-linecap="round"><path d="M20 4v5M20 31v5M4 20h5M31 20h5M9 9l3.5 3.5M27.5 27.5L31 31M31 9l-3.5 3.5M12.5 27.5L9 31"/></g>';
  const moon='<path d="M27 5a14 14 0 1 0 8 21A16 16 0 0 1 27 5z" fill="#f2e9b8"/>';
@@ -480,11 +515,11 @@ async function load(){
  }
 }
 async function loadTrend(){
- try{history=await (await fetch(API+"history?v="+Date.now())).json();drawTrend();}catch(e){}
+ try{history=await (await fetch(API+"history?v="+Date.now())).json();drawTrend();drawTrendU();}catch(e){}
 }
 setInterval(()=>{document.getElementById("clock").textContent=
  new Date().toLocaleTimeString("zh-TW",{hour12:false});},1000);
-window.addEventListener("resize",()=>{drawTrend();if(map)setTimeout(()=>map.invalidateSize(),60);});
+window.addEventListener("resize",()=>{drawTrend();drawTrendU();if(map)setTimeout(()=>map.invalidateSize(),60);});
 let wakeLock=null;
 function updateFsBtn(){
  const b=document.getElementById("fsBtn");if(!b)return;
