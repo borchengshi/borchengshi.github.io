@@ -13,6 +13,9 @@ h1{font-size:clamp(28px,4vw,52px);margin:0;text-align:center;letter-spacing:.08e
 .value{font-size:clamp(44px,6.5vw,96px);font-weight:900;line-height:1.2}
 .unit{color:#bae6fd}
 #online.on{color:#4ade80}#online.off{color:#f87171}
+#pgaBox.quake{border:3px solid #ef4444;animation:quakeFlash .55s steps(1) infinite}
+@keyframes quakeFlash{0%,55%{background:rgba(220,38,38,.75)}56%,100%{background:rgba(255,255,255,.08)}}
+#pgaBox.quake .label{color:#fff;font-weight:900}
 h2{margin:4vh 0 1.5vh;font-size:clamp(20px,2.6vw,32px)}
 table{width:100%;border-collapse:collapse;font-size:clamp(13px,1.6vw,19px)}
 th,td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.15);text-align:left}
@@ -27,7 +30,7 @@ th{color:#bae6fd}
 <div class="sub" id="place">臺南市新營區・3 樓・ES-Pro</div>
 <div class="grid">
  <div class="box"><div class="label">即時震度</div><div class="value" id="intensity">—</div><div class="unit">JMA 計測震度</div></div>
- <div class="box"><div class="label">PGA</div><div class="value" id="pga">—</div><div class="unit">gal</div></div>
+ <div class="box" id="pgaBox"><div class="label" id="pgaLabel">PGA</div><div class="value" id="pga">—</div><div class="unit">gal</div></div>
  <div class="box"><div class="label">測站狀態</div><div class="value" id="online">連線中</div><div class="unit" id="lastseen"></div></div>
 </div>
 <h2>即時震動波形（PGA）</h2>
@@ -60,7 +63,7 @@ function connect(){
         document.getElementById("intensity").textContent=st.i.toFixed(1);
         document.getElementById("intensity").style.color=st.i>=2?"#f87171":st.i>=0.5?"#fbbf24":"#fff";
         document.getElementById("pga").textContent=st.pga.toFixed(2);
-        pgaNow=st.pga;intNow=st.i;pgaHist.push({t:Date.now(),v:st.pga});
+        pgaNow=st.pga;intNow=st.i;pgaHist.push({t:Date.now(),v:st.pga});quakeBox();
         el.textContent="在線";el.className="value on";
         document.getElementById("lastseen").textContent="最後回傳 "+new Date().toLocaleTimeString("zh-TW",{hour12:false});
       }
@@ -117,10 +120,15 @@ if(PREVIEW){
   intNow=pgaNow>15?3.2:pgaNow>6?2.1:pgaNow>2?1.2:0.2;
   pgaHist.push({t:Date.now(),v:pgaNow});
   document.getElementById("pga").textContent=pgaNow.toFixed(2);
-  document.getElementById("intensity").textContent=intNow.toFixed(1);
+  document.getElementById("intensity").textContent=intNow.toFixed(1);quakeBox();
  },200);
 }
 let env=0,phase=0;
+function quakeBox(){
+ const q=intNow>=2;
+ document.getElementById("pgaBox").classList.toggle("quake",q);
+ document.getElementById("pgaLabel").textContent=q?"⚠️ 地震警示 PGA":"PGA";
+}
 function drawWave(){
  const cv=document.getElementById("wave"),ctx=cv.getContext("2d");
  const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
