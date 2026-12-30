@@ -335,6 +335,7 @@ function strike(){
  seq.forEach(([fo,bo,hold])=>{setTimeout(()=>{flash.style.opacity=fo;bolt.style.opacity=bo},t);t+=hold});
  stormTimer=setTimeout(strike,2600+Math.random()*6500);
 }
+let loadFails=0;
 async function load(){
  try{
   const f=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_gusts_10m,precipitation&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&timezone=Asia%2FTaipei&forecast_days=7`)).json();
@@ -385,9 +386,10 @@ async function load(){
   $('uv').innerHTML=`<span class="dot" style="background:${uvCol}"></span>${uvNow.toFixed(1)}`;
   $('uvLevel').textContent=uvLab;
   $('uvSub').textContent=`${uvTip}　今日最高 ${f.daily.uv_index_max[0].toFixed(1)}`;
-  $('err').textContent='';
+  loadFails=0;$('err').textContent='';
   $('upd').textContent='更新 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+'　資料 Open-Meteo';
- }catch(e){$('err').textContent='天氣資料載入失敗，稍後自動重試'}
+ }catch(e){$('err').textContent='天氣資料載入失敗，20 秒後自動重試';
+  if(++loadFails<=10)setTimeout(load,20000);}
  try{
   const a=await(await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LAT}&longitude=${LON}&current=us_aqi,pm2_5,pm10&timezone=Asia%2FTaipei`)).json();
   const v=a.current.us_aqi,[lab,col]=aqiInfo(v);
