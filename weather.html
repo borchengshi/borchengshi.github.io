@@ -335,10 +335,15 @@ function strike(){
  seq.forEach(([fo,bo,hold])=>{setTimeout(()=>{flash.style.opacity=fo;bolt.style.opacity=bo},t);t+=hold});
  stormTimer=setTimeout(strike,2600+Math.random()*6500);
 }
+const PROXY='https://weather-proxy.borchengshi.workers.dev';
+async function fetchJson(direct,proxyPath){
+ try{const r=await fetch(direct);if(!r.ok)throw new Error(r.status);return await r.json();}
+ catch(e){const r=await fetch(PROXY+proxyPath);if(!r.ok)throw new Error(r.status);return await r.json();}
+}
 let loadFails=0;
 async function load(){
  try{
-  const f=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_gusts_10m,precipitation&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&timezone=Asia%2FTaipei&forecast_days=7`)).json();
+  const f=await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_gusts_10m,precipitation&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset&timezone=Asia%2FTaipei&forecast_days=7`,'/forecast');
   const cur=f.current,isDay=cur.is_day===1,c=cond(cur.weather_code,isDay);
   $('temp').textContent=r0(cur.temperature_2m)+'°';
   $('hi').textContent=r0(f.daily.temperature_2m_max[0])+'°';
@@ -391,7 +396,7 @@ async function load(){
  }catch(e){$('err').textContent='天氣資料載入失敗，20 秒後自動重試';
   if(++loadFails<=10)setTimeout(load,20000);}
  try{
-  const a=await(await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LAT}&longitude=${LON}&current=us_aqi,pm2_5,pm10&timezone=Asia%2FTaipei`)).json();
+  const a=await fetchJson(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LAT}&longitude=${LON}&current=us_aqi,pm2_5,pm10&timezone=Asia%2FTaipei`,'/aqi');
   const v=a.current.us_aqi,[lab,col]=aqiInfo(v);
   $('aqi').innerHTML=`<span class="dot" style="background:${col}"></span>${r0(v)}`;
   $('aqiLevel').textContent=lab;
