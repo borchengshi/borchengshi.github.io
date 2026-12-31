@@ -212,7 +212,7 @@ box-shadow:inset 0 0 0 1px rgba(53,224,255,.22)}
   <div class="map-foot"><span>鏈路 <b>中林131 → 嘉義6A → 中埔A3 → 南靖98 → 後壁73 → 新營32</b></span><span id="mapFocus">TARGET --</span></div>
  </section>
  <section class="panel wave-panel">
-  <div class="ptitle">SEISMIC // TREM 1DEEC3C 新營 PGA 波形</div>
+  <div class="ptitle">SEISMIC // TREM 1DEEC3C 新營 PGA 波形 <span id="alarmState" style="float:right;font-size:.82em;opacity:.85">🔇 警告音未啟用（點一下畫面啟用）</span></div>
   <div class="wave-read" id="waveRead">震度 <b>--</b>・PGA <b>--</b> gal</div>
   <canvas id="seismic"></canvas>
  </section>
@@ -581,9 +581,44 @@ loadTrend();setInterval(loadTrend,300000);
 
 // ---- TREM 1DEEC3C PGA waveform (amplitude from realtime PGA, not raw waveform) ----
 let pgaNow=0,intNow=0;const pgaHist=[];
+// 地震警告音：震度 ≥3.0 觸發，853Hz+960Hz 雙音，2秒×1、1秒×2、間隔0.5秒，整段重複一次共10.5秒
+let audioCtx=null,alarmArmed=true;
+function alarmIndicator(){
+ const el=document.getElementById("alarmState");if(!el)return;
+ el.textContent=(audioCtx&&audioCtx.state==="running")?"🔊 警告音已啟用（震度≥3.0）":"🔇 警告音未啟用（點一下畫面啟用）";
+}
+function unlockAudio(){
+ try{
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==="suspended")audioCtx.resume().then(alarmIndicator);
+  alarmIndicator();
+ }catch(e){}
+}
+addEventListener("pointerdown",unlockAudio);addEventListener("keydown",unlockAudio);
+function playAlarm(){
+ unlockAudio();if(!audioCtx)return;
+ const t0=audioCtx.currentTime+0.05;
+ const tones=[[0,2],[2.5,1],[4,1],[5.5,2],[8,1],[9.5,1]]; // 起始,長度；段間0.5秒，總長10.5秒
+ tones.forEach(([off,dur])=>{
+  const g=audioCtx.createGain();g.connect(audioCtx.destination);
+  g.gain.setValueAtTime(0,t0+off);
+  g.gain.linearRampToValueAtTime(0.14,t0+off+0.03);
+  g.gain.setValueAtTime(0.14,t0+off+dur-0.03);
+  g.gain.linearRampToValueAtTime(0,t0+off+dur);
+  [853,960].forEach(f=>{
+   const o=audioCtx.createOscillator();o.type="sine";o.frequency.value=f;
+   o.connect(g);o.start(t0+off);o.stop(t0+off+dur);
+  });
+ });
+}
+function checkAlarm(){
+ if(intNow>=3&&alarmArmed){alarmArmed=false;playAlarm();}
+ else if(intNow<3)alarmArmed=true;
+}
+
 const QUAKE_PREVIEW=new URLSearchParams(location.search).get("preview")==="quake";
 function waveReadout(){
- const quake=intNow>=2;
+ const quake=intNow>=2;checkAlarm();
  document.querySelector(".wave-panel").classList.toggle("quake",quake);
  document.getElementById("waveRead").innerHTML=
   (quake?"⚠️ 地震警示・":"")+`震度 <b>${intNow.toFixed(1)}</b>・PGA <b>${pgaNow.toFixed(2)}</b> gal`+(QUAKE_PREVIEW?"・預覽":"");
