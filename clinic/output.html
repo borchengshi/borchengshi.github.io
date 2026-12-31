@@ -50,9 +50,10 @@ async function refresh(){
     const d=await (await fetch(API+"/public?v="+Date.now())).json();
     document.getElementById("count").textContent=d.count;
     document.getElementById("wait").textContent=d.wait;
-    if(d.closed){label="休診中";open=false;}
+    const holidayClosed=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei"}).format(new Date())==="2027-01-01";
+    if(d.closed||holidayClosed){label="休診中";open=false;}
     el.textContent=label;el.className="status "+(open?"open":"closed");
-    const showFull=d.full&&!d.closed;
+    const showFull=d.full&&!d.closed&&!holidayClosed;
     document.getElementById("full").style.display=showFull?"block":"none";
     document.getElementById("normal").style.display=showFull?"none":"block";
     document.getElementById("updated").textContent="最後更新時間："+new Date(d.updated).toLocaleString("zh-TW",{hour12:false});
