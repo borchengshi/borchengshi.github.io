@@ -21,7 +21,6 @@ th{background:#e8f2f7}
 </style></head><body><div class="wrap">
 <h1>場所室內空氣品質監測</h1>
 <div class="sub" id="sub">載入最新數據中…</div>
-<p>空氣品質評級 <span class="quality" id="quality">-</span></p>
 <div class="grid" id="grid"></div>
 <table><thead><tr><th>時間</th><th>CO2 ppm</th><th>PM2.5 ug/m³</th><th>溫度 °C</th><th>濕度 %</th></tr></thead><tbody id="rows"></tbody></table>
 <p class="note">CO2 超過 1000 ppm 或 PM2.5 超過 35 ug/m³ 時，數字會以紅色顯示。評級綜合裝置評級與 CO2 濃度（CO2 超過 2000 ppm 為嚴重），取較差者顯示。數據來自 Smart Life 空氣質量檢測儀，打開網頁即顯示最新數據，並每 5 分鐘自動刷新。</p>
@@ -39,8 +38,6 @@ function render(r) {
   const deviceLevel = Math.max(0, levels.indexOf(r.quality));
   const q = QUALITY[levels[Math.max(deviceLevel, co2Level)]];
   document.getElementById("sub").textContent = `最後更新：${r.time}（台北時間）・${r.online ? "裝置在線" : "裝置離線"}・電量 ${r.battery}%・每 5 分鐘自動刷新`;
-  const qel = document.getElementById("quality");
-  qel.textContent = q[0]; qel.style.background = q[1];
   document.getElementById("grid").innerHTML = [
     card("CO2", r.co2, "ppm", r.co2 > 1000),
     card("PM2.5", r.pm25, "ug/m³", r.pm25 > 35),
@@ -50,6 +47,7 @@ function render(r) {
     card("濕度", r.humidity, "%"),
     card("甲醛 HCHO", r.hcho != null ? r.hcho.toFixed(3) : "-", "mg/m³"),
     card("TVOC", r.tvoc != null ? r.tvoc.toFixed(3) : "-", "mg/m³"),
+    `<div class="card"><div class="value"><span class="quality" style="background:${q[1]};font-size:clamp(24px,3.2vw,56px);padding:.12em .9em">${q[0]}</span></div><div class="label">空氣品質評級</div></div>`,
   ].join("");
   if (!history.length || history[history.length - 1].time !== r.time) history.push(r);
   history = history.slice(-96);
