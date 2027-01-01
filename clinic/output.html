@@ -37,7 +37,8 @@ h1{font-size:clamp(36px,5vw,72px);margin:0 0 3vh;letter-spacing:.1em}
 <script>
 const API="https://clinic-queue.borchengshi.workers.dev";
 function clinicStatus(now){
-  const m=now.getHours()*60+now.getMinutes();
+  const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Taipei",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(now);
+  const m=(+p.find(x=>x.type==="hour").value%24)*60+(+p.find(x=>x.type==="minute").value);
   if(m>=540&&m<690) return ["上午門診",true];
   if(m>=840&&m<1050) return ["下午門診",true];
   if(m>=1140&&m<1170) return ["晚間門診",true];
